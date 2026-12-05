@@ -1,0 +1,37 @@
+{
+  "markets": [
+    {
+      "marketPda": "CpeewG1zUTYcZ22yVGckCuvXac8RuJmD2ZTkFA4mDD1b",
+      "marketId": "e6e754045f41",
+      "name": "BTC above $44500 in 24h?",
+      "symbol": "BTC/USD",
+      "strike": 44500,
+      "spotAtCreate": null,
+      "initialPriceBps": 5239,
+      "expiryTs": 1796531236,
+      "liquidityUsdc": 75,
+      "status": "live",
+      "createSignature": "5Ev3eVC46ewJgrj6jRyUWhQabzS3cNVi2ChsuSCPmcXa7Tnivz1Rg3ofLPA8DFCsgbhn3k5gst5nWNyWS5EfgGXB",
+      "createdAt": "2026-12-05T04:27:18.000Z",
+      "recovered": "Record rebuilt from on-chain state on 2026-12-05: the create+seed tx finalised but the agent process died in the websocket confirmation step before registry.add ran. spotAtCreate not recoverable from chain (strike/name/initial price are from the on-chain account + agent log)."
+    },
+    {
+      "marketPda": "CvQpT2yJyKyRRq7yfb2wpLwJosazJeNB1q4XJk8ukqTz",
+      "marketId": "72017127112255",
+      "name": "BTC above $44500 in 7m?",
+      "symbol": "BTC/USD",
+      "strike": 44500,
+      "spotAtCreate": 44744.75,
+      "initialPriceBps": 9900,
+      "expiryTs": 1796445441,
+      "liquidityUsdc": 25,
+      "status": "resolved",
+      "createSignature": "sawimcWjz1CZBoXKc1277MuPXd3wEjLEH1hKrhXMPQa53hFaJRnFb9tT4iQQqjteFBp5fMADhfsi76C4H67m2uv",
+      "createdAt": "2026-12-05T04:30:24.060Z",
+      "outcome": "yes",
+      "resolvePrice": 44651.64,
+      "resolveSignature": "2GK3K5meZjnEUySjr9fwqi3tq4XrcqUkBvaJApYtUBWaL1t9AHcL9LENopgNRL225bof1snaxNV2vvE76TQj8L2H",
+      "resolvedAt": "2026-12-05T04:37:29.874Z"
+    }
+  ]
+}
