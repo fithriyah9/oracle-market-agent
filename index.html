@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pyth Market Agent — autonomous pm-AMM market maker (devnet)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 52rem; padding: 0 1rem; line-height: 1.5; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #ccc; padding: 0.4rem 0.6rem; text-align: left; font-size: 0.95rem; }
+  code { background: #f2f2f2; padding: 0.1rem 0.3rem; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>Pyth Market Agent</h1>
+<p>
+  An autonomous agent that <strong>creates</strong> prediction markets on
+  PREDICT's pm-AMM, <strong>provides their liquidity</strong>, and
+  <strong>resolves them from Pyth price feeds</strong> — the oracle layer
+  pm-AMM does not ship with. Everything runs on Solana devnet with mock
+  USDC; no real funds are involved.
+</p>
+<p>
+  Program: <code>GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y</code> ·
+  <a href="https://solscan.io/account/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet">Solscan (devnet)</a> ·
+  <a href="https://pm-amm-devnet.vercel.app">Reference app</a>
+</p>
+<h2>Markets created by the agent</h2>
+<p id="status">Loading <code>markets.json</code> (a copy of the agent registry)…</p>
+<table id="markets" hidden>
+  <thead>
+    <tr><th>Market</th><th>Strike</th><th>Seed price</th><th>Liquidity</th><th>Status</th><th>Explorer</th></tr>
+  </thead>
+  <tbody></tbody>
+</table>
+<script>
+  // The agent copies data/markets.json next to this page when serving the demo.
+  fetch("markets.json")
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((reg) => {
+      const rows = (reg.markets || []).map((m) => {
+        const link = "https://solscan.io/account/" + m.marketPda + "?cluster=devnet";
+        return "<tr><td>" + m.name + "</td><td>$" + m.strike + "</td><td>" +
+          (m.initialPriceBps / 100).toFixed(2) + "% YES</td><td>" +
+          (m.liquidityUsdc ?? 0) + " mUSDC</td><td>" + m.status +
+          (m.outcome ? " (" + m.outcome + ")" : "") + "</td>" +
+          '<td><a href="' + link + '">Solscan</a></td></tr>';
+      });
+      document.querySelector("#markets tbody").innerHTML = rows.join("");
+      document.getElementById("markets").hidden = false;
+      document.getElementById("status").textContent =
+        rows.length ? "" : "No markets yet — the agent has not created one.";
+    })
+    .catch(() => {
+      document.getElementById("status").textContent =
+        "markets.json not found next to this page yet. Run the agent, then copy data/markets.json here.";
+    });
+</script>
+</body>
+</html>
