@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T12:14:53.492Z",
+  "updatedAt": "2026-12-06T12:21:29.676Z",
   "markets": [
     {
       "marketPda": "CpeewG1zUTYcZ22yVGckCuvXac8RuJmD2ZTkFA4mDD1b",
@@ -91,7 +91,7 @@
       "spotAtCreate": 44160.61657689,
       "initialPriceBps": 5462,
       "expiryTs": 1796618221,
-      "liquidityUsdc": 100,
+      "liquidityUsdc": 125,
       "status": "live",
       "createSignature": "459qDGVG3sDD9wjZHSUQ6W5tVJMLu5r8YPYJf5mkoQ8GQvUnSU1Yv4R2FmLrsPCUV7chuw2idGU8Tdzm97uEDSya",
       "createdAt": "2026-12-06T04:37:04.428Z",
@@ -107,6 +107,10 @@
         {
           "label": "Liquidity top-up +25 mUSDC (6 Dec 12:11 UTC)",
           "signature": "4eBCVkUp3b8nD3AgvDKxbajeZV7ZdDEJj8gsN9wjqTCaLrcTxehmfFfR7C9euq9rsSiR9gMBoQJ5i8bHjx7jtUU6"
+        },
+        {
+          "label": "Liquidity top-up +25 mUSDC (6 Dec 12:21 UTC)",
+          "signature": "3ZUie3AZuw2aybBbnmhD24SGEuEKfD4tqTbTxVDtzKAo1GUKgJqp7yiK45yvf1ojQCDR61PTwV2kkzfJmmWanA7t"
         },
         {
           "label": "Swap 3 mUSDC → YES (via this page's trade module, Node-verified)",
