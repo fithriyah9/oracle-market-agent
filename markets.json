@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T20:59:53.088Z",
+  "updatedAt": "2026-12-06T21:07:19.095Z",
   "markets": [
     {
       "marketPda": "CpeewG1zUTYcZ22yVGckCuvXac8RuJmD2ZTkFA4mDD1b",
@@ -2733,6 +2733,62 @@
         {
           "label": "Agent claims winnings",
           "signature": "FdboqkzvJbD4wfNfxjXRfnwyL2A8KQRzk7EcmNkzwseXzGq1zfvddCbD4grGMpLTS8JZWhWBj81HpcEGSyZU4H3"
+        }
+      ]
+    },
+    {
+      "marketPda": "ArjFSFNqc4SY9Ydao2Ko9pYuHuBYyvEh6pcSM2iquU2v",
+      "marketId": "272793569361061",
+      "name": "BTC above $47000 in 7m?",
+      "symbol": "BTC/USD",
+      "strike": 47000,
+      "spotAtCreate": 46759.28795339,
+      "initialPriceBps": 100,
+      "expiryTs": 1796591220,
+      "liquidityUsdc": 25,
+      "status": "resolved",
+      "createSignature": "43ftEGD5Ad6UYF7MGP7SdAXi8p72FqMRFdJVY3d9XcfU8CeB4Ln3vJKosczqtNk11e8CDdq55Nff57KgynSsv79X",
+      "createdAt": "2026-12-06T21:00:03.620Z",
+      "seedUsdc": 25,
+      "tradeUsdc": 3,
+      "tenorSecs": 420,
+      "swapYesSignature": "2SfLNi4ACSg8SgRwpfXNqs4HDjGTLcMKpnsbLe235yb8Td3XHUEYadz8ZbZPdpEfccW2r3angye5vb1pndkx1Fw1",
+      "swapNoSignature": "2ynU5KUMDhKKEJX7yaV4yNSuHXgEpDktj2ergEpn4AqG7L1up552h3NcmUr53wBnW6bC7SVcsjMnp6dwV84Cy9DU",
+      "outcome": "no",
+      "resolvePrice": 46496.69628063,
+      "resolveSignature": "4PteT9bxoff6Ece3WUKTdfQkjDqGg56XpYw96L8oZJ7TuiieGhnrK4fXgJtAPJzM9AaSpvBSK4Esnv17Yu6PS53b",
+      "resolvedAt": "2026-12-06T21:07:09.194Z",
+      "claimLpSignature": "3JxqjdXaW4ryY3NfUMH5ioSBdifK9uXw47CV3bbZx2WLNLajpYecMj1A9JL6AvjkNkH31uq2i8Yrh3qSZ6aFcpKd",
+      "claimWinningsSignature": "446AsXDS86T49SK3SmBfwHWwTNj6StNdf4sv9P2ML5VG6LNLybBWaFkcvwN6Ae5Gk1p2pzcvr8L14yJ1mhrF6a5m",
+      "agentClaimSignature": "5cCNYtuxuaKv388DZt1msZcRJH8XmYA1SfTbCYksZGHYEyLDB47BdcWaVnLBmpaddsApSVSnv3JWKWbh5CFrCCKY",
+      "proof": [
+        {
+          "label": "Create + seed 25 mUSDC",
+          "signature": "43ftEGD5Ad6UYF7MGP7SdAXi8p72FqMRFdJVY3d9XcfU8CeB4Ln3vJKosczqtNk11e8CDdq55Nff57KgynSsv79X"
+        },
+        {
+          "label": "Trader swap 3 mUSDC → YES",
+          "signature": "2SfLNi4ACSg8SgRwpfXNqs4HDjGTLcMKpnsbLe235yb8Td3XHUEYadz8ZbZPdpEfccW2r3angye5vb1pndkx1Fw1"
+        },
+        {
+          "label": "Trader swap 3 mUSDC → NO",
+          "signature": "2ynU5KUMDhKKEJX7yaV4yNSuHXgEpDktj2ergEpn4AqG7L1up552h3NcmUr53wBnW6bC7SVcsjMnp6dwV84Cy9DU"
+        },
+        {
+          "label": "Resolve → NO (Pyth $46,496.70)",
+          "signature": "4PteT9bxoff6Ece3WUKTdfQkjDqGg56XpYw96L8oZJ7TuiieGhnrK4fXgJtAPJzM9AaSpvBSK4Esnv17Yu6PS53b"
+        },
+        {
+          "label": "Agent claims LP residuals",
+          "signature": "3JxqjdXaW4ryY3NfUMH5ioSBdifK9uXw47CV3bbZx2WLNLajpYecMj1A9JL6AvjkNkH31uq2i8Yrh3qSZ6aFcpKd"
+        },
+        {
+          "label": "Winner claims payout",
+          "signature": "446AsXDS86T49SK3SmBfwHWwTNj6StNdf4sv9P2ML5VG6LNLybBWaFkcvwN6Ae5Gk1p2pzcvr8L14yJ1mhrF6a5m"
+        },
+        {
+          "label": "Agent claims winnings",
+          "signature": "5cCNYtuxuaKv388DZt1msZcRJH8XmYA1SfTbCYksZGHYEyLDB47BdcWaVnLBmpaddsApSVSnv3JWKWbh5CFrCCKY"
         }
       ]
     }
