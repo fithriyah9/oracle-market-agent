@@ -5,10 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Pyth Market Agent — autonomous pm-AMM market maker (devnet)</title>
 <style>
-  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 52rem; padding: 0 1rem; line-height: 1.5; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { border: 1px solid #ccc; padding: 0.4rem 0.6rem; text-align: left; font-size: 0.95rem; }
-  code { background: #f2f2f2; padding: 0.1rem 0.3rem; border-radius: 4px; }
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 56rem; padding: 0 1rem; line-height: 1.5; color: #111; }
+  table { border-collapse: collapse; width: 100%; margin: 0.5rem 0 1.5rem; }
+  th, td { border: 1px solid #ccc; padding: 0.4rem 0.6rem; text-align: left; font-size: 0.92rem; vertical-align: top; }
+  code { background: #f2f2f2; padding: 0.1rem 0.3rem; border-radius: 4px; word-break: break-all; }
+  .badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+  .live { background: #e2f5e3; color: #14641c; border: 1px solid #7bc47f; }
+  .stale { background: #fdf0d5; color: #7a5200; border: 1px solid #e3b341; }
+  .loading { background: #eee; color: #444; border: 1px solid #bbb; }
+  .pill { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: #eef; border: 1px solid #99b; }
+  .pill.resolved { background: #e2f5e3; border-color: #7bc47f; }
+  .cards { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.5rem 0 1.5rem; }
+  .card { border: 1px solid #ccc; border-radius: 8px; padding: 0.6rem 0.9rem; min-width: 9.5rem; }
+  .card b { display: block; font-size: 1.25rem; }
+  .card span { font-size: 0.85rem; color: #444; }
+  section { border: 1px solid #ddd; border-radius: 8px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+  button { font-size: 0.95rem; padding: 0.45rem 0.9rem; border-radius: 6px; border: 1px solid #555; background: #111; color: #fff; cursor: pointer; margin: 0.2rem 0.3rem 0.2rem 0; }
+  button.secondary { background: #fff; color: #111; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .status-line { font-size: 0.9rem; min-height: 1.2em; }
+  .err { color: #a00; }
+  ul.proof { margin: 0; padding-left: 1.1rem; }
+  ul.proof li { margin: 0.1rem 0; }
+  .muted { color: #555; font-size: 0.88rem; }
 </style>
 </head>
 <body>
@@ -17,43 +36,296 @@
   An autonomous agent that <strong>creates</strong> prediction markets on
   PREDICT's pm-AMM, <strong>provides their liquidity</strong>, and
   <strong>resolves them from Pyth price feeds</strong> — the oracle layer
-  pm-AMM does not ship with. Everything runs on Solana devnet with mock
-  USDC; no real funds are involved.
+  pm-AMM does not ship with. Everything runs on Solana <strong>devnet</strong>
+  with mock USDC (mUSDC); no real funds are involved anywhere.
 </p>
 <p>
   Program: <code>GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y</code> ·
   <a href="https://solscan.io/account/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet">Solscan (devnet)</a> ·
-  <a href="https://pm-amm-devnet.vercel.app">Reference app</a>
+  Agent wallet:
+  <a href="https://solscan.io/account/H45g3gJojtgtXvrQJrYw5aSyn3uMHZtqKPgvKAnpDw7A?cluster=devnet">H45g…npDw7A</a> ·
+  <a href="https://github.com/fithriyah9/oracle-market-agent">GitHub repo</a> ·
+  <a href="https://pm-amm-devnet.vercel.app">PREDICT reference app</a>
 </p>
+
+<p>
+  <span id="feed-badge" class="badge loading">FEED: connecting to devnet…</span>
+  <span id="feed-note" class="muted"></span>
+</p>
+
+<h2>Traction — every number verifiable on-chain</h2>
+<div class="cards">
+  <div class="card"><b>3</b><span>markets created by the agent</span></div>
+  <div class="card"><b>200 mUSDC</b><span>total liquidity seeded + topped up</span></div>
+  <div class="card"><b>2</b><span>markets resolved from Pyth (1 YES, 1 NO)</span></div>
+  <div class="card"><b>3</b><span>swaps executed against the agent's pools</span></div>
+  <div class="card"><b id="agent-bal">…</b><span>agent wallet (SOL / mUSDC, live)</span></div>
+</div>
+<p class="muted">
+  Snapshot values, measured on-chain 6 Dec 2026 12:11 UTC: agent wallet
+  2.365047475 SOL / 1,875.06 mUSDC. The card above replaces them with a
+  live read when the feed connects.
+</p>
+
 <h2>Markets created by the agent</h2>
 <p id="status">Loading <code>markets.json</code> (a copy of the agent registry)…</p>
 <table id="markets" hidden>
   <thead>
-    <tr><th>Market</th><th>Strike</th><th>Seed price</th><th>Liquidity</th><th>Status</th><th>Explorer</th></tr>
+    <tr><th>Market</th><th>Strike</th><th>Seed price</th><th>Live YES price</th><th>Liquidity</th><th>Status</th><th>On-chain proof (clickable)</th></tr>
   </thead>
   <tbody></tbody>
 </table>
+
+<section id="try">
+  <h2>Try it yourself — real devnet transactions</h2>
+  <p>
+    This page is not read-only. Two ways to act, both on devnet with
+    valueless test tokens:
+  </p>
+
+  <h3>A. Zero setup — claim 1,000 test mUSDC to a throwaway wallet</h3>
+  <p>
+    Generates a brand-new wallet <em>in your browser</em> (the key never
+    leaves this page's memory) and claims 1,000 mUSDC from PREDICT's
+    official devnet faucet to it — a real on-chain transfer, triggered by
+    your click.
+  </p>
+  <button id="btn-claim-ephemeral">Create throwaway wallet &amp; claim 1,000 mUSDC</button>
+  <p class="status-line" id="ephemeral-status"></p>
+  <div id="ephemeral-result"></div>
+
+  <h3>B. Full trade — connect your wallet and trade the live market</h3>
+  <p>
+    Connect a browser wallet (Phantom / Solflare) set to
+    <strong>devnet</strong>, claim test mUSDC, then buy YES or NO on the
+    agent's live market — a real swap against the agent's pool, signed by
+    you. You need a little devnet SOL for fees:
+    <a href="https://faucet.solana.com">faucet.solana.com</a> (devnet).
+  </p>
+  <button id="btn-connect">Connect wallet (devnet)</button>
+  <button id="btn-claim-connected" class="secondary" disabled>Claim 1,000 mUSDC</button>
+  <button id="btn-buy-yes" disabled>Buy YES — 3 mUSDC</button>
+  <button id="btn-buy-no" disabled>Buy NO — 3 mUSDC</button>
+  <p class="status-line" id="wallet-status">No wallet connected.</p>
+  <div id="wallet-result"></div>
+  <p class="muted">
+    The swap buttons act on the market the live feed above reports as
+    live. The exact module that builds these swaps
+    (<code>demo-src/trade.js</code> in the repo) was verified end-to-end
+    from Node on 6 Dec 2026: swap tx
+    <a href="https://solscan.io/tx/4ZdcFoo2nfsuUyTE9PAs3JCCFSMz7sfdudAYAGCJdHutCHzcwTnQ5WrJaTsZ66AkjYaypXiXBVDxTEqzUt1ANQjr?cluster=devnet">4Zdc…ANQjr</a>.
+  </p>
+</section>
+
+<p class="muted">
+  How the feed works: this page reads market accounts directly from
+  Solana devnet RPC (with retry/backoff) and re-checks every 30 seconds.
+  If the live read fails, the badge above turns amber and says so — the
+  table then shows the last verified snapshot, labelled with its
+  timestamp. The feed never freezes silently.
+</p>
+
+<script src="trade.bundle.js"></script>
 <script>
-  // The agent copies data/markets.json next to this page when serving the demo.
-  fetch("markets.json")
-    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then((reg) => {
-      const rows = (reg.markets || []).map((m) => {
-        const link = "https://solscan.io/account/" + m.marketPda + "?cluster=devnet";
-        return "<tr><td>" + m.name + "</td><td>$" + m.strike + "</td><td>" +
-          (m.initialPriceBps / 100).toFixed(2) + "% YES</td><td>" +
-          (m.liquidityUsdc ?? 0) + " mUSDC</td><td>" + m.status +
-          (m.outcome ? " (" + m.outcome + ")" : "") + "</td>" +
-          '<td><a href="' + link + '">Solscan</a></td></tr>';
+  var REG = null;          // markets.json snapshot
+  var LIVE = {};           // pda -> live state
+  var LIVE_MARKET_PDA = null;
+  var SNAPSHOT_AT = null;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function txLink(sig) { return "https://solscan.io/tx/" + sig + "?cluster=devnet"; }
+  function acctLink(pda) { return "https://solscan.io/account/" + pda + "?cluster=devnet"; }
+  function fmtTs(ts) { return new Date(ts * 1000).toISOString().replace("T", " ").slice(0, 19) + " UTC"; }
+  function countdown(endTs) {
+    var s = endTs - Math.floor(Date.now() / 1000);
+    if (s <= 0) return "expired — awaiting resolution";
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    return "expires in " + h + "h " + m + "m";
+  }
+
+  function renderTable() {
+    if (!REG) return;
+    var rows = REG.markets.map(function (m) {
+      var lv = LIVE[m.marketPda];
+      var status, pillCls = "";
+      if (lv && lv.found) {
+        if (lv.resolved) {
+          status = "RESOLVED — " + (lv.winningSide === 1 ? "YES" : lv.winningSide === 2 ? "NO" : "?");
+          pillCls = "resolved";
+        } else {
+          status = "LIVE — " + countdown(lv.endTs);
+        }
+      } else {
+        status = m.status.toUpperCase() + (m.outcome ? " (" + m.outcome.toUpperCase() + ")" : "") + " (snapshot)";
+      }
+      var yes = lv && lv.yesPrice != null && !lv.resolved ? (lv.yesPrice * 100).toFixed(1) + "%" : "—";
+      var liq = lv && lv.lpShares != null ? lv.lpShares.toFixed(2) + " mUSDC (live)" : (m.liquidityUsdc || 0) + " mUSDC";
+      var proof = (m.proof || []).map(function (p) {
+        return '<li><a href="' + txLink(p.signature) + '">' + esc(p.label) + "</a></li>";
+      }).join("");
+      proof += '<li><a href="' + acctLink(m.marketPda) + '">Market account</a></li>';
+      return "<tr><td>" + esc(m.name) + "</td><td>$" + esc(m.strike) + "</td><td>" +
+        (m.initialPriceBps / 100).toFixed(2) + "% YES</td><td>" + yes + "</td><td>" + liq +
+        '</td><td><span class="pill ' + pillCls + '">' + esc(status) + "</span></td>" +
+        '<td><ul class="proof">' + proof + "</ul></td></tr>";
+    });
+    document.querySelector("#markets tbody").innerHTML = rows.join("");
+    document.getElementById("markets").hidden = false;
+    document.getElementById("status").textContent = "";
+  }
+
+  function setBadge(mode, text, note) {
+    var b = document.getElementById("feed-badge");
+    b.className = "badge " + mode;
+    b.textContent = text;
+    document.getElementById("feed-note").textContent = note || "";
+  }
+
+  async function refreshLive() {
+    if (!window.PmAgent || !REG) return;
+    var pdas = REG.markets.map(function (m) { return m.marketPda; });
+    try {
+      var states = await PmAgent.fetchLiveMarkets(pdas);
+      states.forEach(function (s) { LIVE[s.pda] = s; });
+      LIVE_MARKET_PDA = null;
+      states.forEach(function (s) {
+        if (s.found && !s.resolved && s.endTs > Math.floor(Date.now() / 1000)) LIVE_MARKET_PDA = s.pda;
       });
-      document.querySelector("#markets tbody").innerHTML = rows.join("");
-      document.getElementById("markets").hidden = false;
-      document.getElementById("status").textContent =
-        rows.length ? "" : "No markets yet — the agent has not created one.";
+      setBadge("live", "FEED: LIVE from Solana devnet",
+        "updated " + new Date().toISOString().slice(11, 19) + " UTC · re-checks every 30s");
+      try {
+        var sol = await PmAgent.solBalance(PmAgent.CONFIG.agentWallet);
+        var musdc = await PmAgent.musdcBalance(PmAgent.CONFIG.agentWallet);
+        document.getElementById("agent-bal").textContent =
+          sol.toFixed(4) + " / " + musdc.toFixed(2);
+      } catch (e) { /* keep snapshot text */ }
+    } catch (err) {
+      setBadge("stale", "FEED: STALE — live check failed",
+        "showing last verified snapshot from " + (SNAPSHOT_AT || "unknown") +
+        ". Error: " + (err && err.message ? err.message : err));
+    }
+    renderTable();
+    updateSwapButtons();
+  }
+
+  // ---------- Action B: connected wallet ----------
+  var connected = null; // { provider, publicKey: string, signer }
+  function walletStatus(html, isErr) {
+    var el = document.getElementById("wallet-status");
+    el.innerHTML = html;
+    el.className = "status-line" + (isErr ? " err" : "");
+  }
+  function updateSwapButtons() {
+    var on = !!connected;
+    document.getElementById("btn-claim-connected").disabled = !on;
+    var canTrade = on && !!LIVE_MARKET_PDA;
+    document.getElementById("btn-buy-yes").disabled = !canTrade;
+    document.getElementById("btn-buy-no").disabled = !canTrade;
+  }
+
+  document.getElementById("btn-connect").addEventListener("click", async function () {
+    var provider = window.solana || window.solflare;
+    if (!provider) {
+      walletStatus("No injected wallet found. Install Phantom or Solflare, set it to <b>devnet</b>, then retry.", true);
+      return;
+    }
+    try {
+      var resp = await provider.connect();
+      var pk = (resp && resp.publicKey) || provider.publicKey;
+      connected = {
+        provider: provider,
+        address: pk.toString(),
+        signer: {
+          publicKey: pk,
+          signTransaction: provider.signTransaction.bind(provider),
+          signAllTransactions: provider.signAllTransactions.bind(provider),
+        },
+      };
+      var sol = await PmAgent.solBalance(connected.address);
+      var musdc = await PmAgent.musdcBalance(connected.address);
+      walletStatus("Connected: <code>" + esc(connected.address) + "</code> · " +
+        sol.toFixed(4) + " SOL · " + musdc.toFixed(2) + " mUSDC (devnet)");
+      updateSwapButtons();
+    } catch (err) {
+      walletStatus("Connect failed: " + esc(err && err.message ? err.message : err), true);
+    }
+  });
+
+  document.getElementById("btn-claim-connected").addEventListener("click", async function () {
+    if (!connected) return;
+    try {
+      walletStatus("Claiming 1,000 mUSDC from the official faucet…");
+      var body = await PmAgent.claimFaucet(connected.address);
+      var musdc = await PmAgent.musdcBalance(connected.address);
+      walletStatus("Claimed. Balance now " + musdc.toFixed(2) + " mUSDC. " +
+        'Faucet tx: <a href="' + txLink(body.signature) + '">' + esc(body.signature.slice(0, 12)) + "…</a>");
+    } catch (err) {
+      walletStatus("Claim failed: " + esc(err && err.message ? err.message : err), true);
+    }
+  });
+
+  async function doSwap(direction) {
+    if (!connected || !LIVE_MARKET_PDA) return;
+    try {
+      walletStatus("Building swap — approve it in your wallet…");
+      var sig = await PmAgent.swapWithSigner({
+        signer: connected.signer,
+        marketPda: LIVE_MARKET_PDA,
+        direction: direction,
+        amountMicro: 3000000,
+      });
+      walletStatus("Swap executed: " +
+        '<a href="' + txLink(sig) + '">' + esc(sig) + "</a> — refresh the feed above to see the pool move.");
+      refreshLive();
+    } catch (err) {
+      walletStatus("Swap failed: " + esc(err && err.message ? err.message : err), true);
+    }
+  }
+  document.getElementById("btn-buy-yes").addEventListener("click", function () { doSwap("usdcToYes"); });
+  document.getElementById("btn-buy-no").addEventListener("click", function () { doSwap("usdcToNo"); });
+
+  // ---------- Action A: ephemeral wallet ----------
+  document.getElementById("btn-claim-ephemeral").addEventListener("click", async function () {
+    var st = document.getElementById("ephemeral-status");
+    var out = document.getElementById("ephemeral-result");
+    this.disabled = true;
+    try {
+      st.textContent = "Generating wallet and claiming…";
+      var w = PmAgent.generateEphemeralWallet();
+      var body = await PmAgent.claimFaucet(w.publicKey);
+      await new Promise(function (r) { setTimeout(r, 4000); });
+      var bal = await PmAgent.musdcBalance(w.publicKey);
+      st.textContent = "";
+      out.innerHTML =
+        "<p>Your throwaway wallet: <code>" + esc(w.publicKey) + "</code><br>" +
+        "Balance: <b>" + bal.toFixed(2) + " mUSDC</b> · " +
+        '<a href="' + acctLink(w.publicKey) + '">view wallet on Solscan</a> · ' +
+        '<a href="' + txLink(body.signature) + '">view faucet tx</a></p>' +
+        '<p class="muted">Devnet test tokens — no real value. The secret key exists only in this page\'s memory and is gone when you reload.</p>';
+    } catch (err) {
+      st.innerHTML = '<span class="err">Claim failed: ' + esc(err && err.message ? err.message : err) + "</span>";
+    }
+    this.disabled = false;
+  });
+
+  // ---------- boot ----------
+  fetch("markets.json")
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (reg) {
+      REG = reg;
+      SNAPSHOT_AT = reg.updatedAt ? fmtTs(Math.floor(Date.parse(reg.updatedAt) / 1000)) : null;
+      renderTable();
+      refreshLive();
+      setInterval(refreshLive, 30000);
     })
-    .catch(() => {
+    .catch(function () {
       document.getElementById("status").textContent =
-        "markets.json not found next to this page yet. Run the agent, then copy data/markets.json here.";
+        "markets.json not found next to this page yet. Run the agent, then run scripts/sync-demo.cjs.";
+      setBadge("stale", "FEED: STALE — no snapshot", "markets.json missing next to this page.");
     });
 </script>
 </body>

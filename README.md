@@ -68,6 +68,57 @@ independent trader wallet, resolution from Pyth ($44,651.64 vs $44,500
 strike → YES) with the winner paid out on-chain and LP residuals
 claimed back by the agent.
 
+## Update — 6 Dec 2026: third market + live, interactive demo
+
+The agent kept running after the first submission. On 6 Dec it
+resolved the standing 24h market from Pyth (**$44,174.97 vs $44,500 →
+NO**), claimed its LP residuals and its NO-side winnings, created the
+next 24h market, and topped its liquidity up again at 12:11 UTC.
+
+Fresh numbers, all measured on-chain 6 Dec 2026:
+
+- **3 markets** created by the agent (2 resolved — one YES, one NO —
+  1 live), **200 mUSDC** total liquidity seeded + topped up.
+- Standing market **"BTC above $44000 in 24h?"** — strike $44,000,
+  opening 54.62% YES, 100 mUSDC liquidity, expires 7 Dec 2026 04:37 UTC:
+  - Market account:
+    https://solscan.io/account/24jWsf2XU53cW3mCHHyBrMqKqshNEvCQPoFmH3sAfskq?cluster=devnet
+  - Create + seed 50 mUSDC:
+    https://solscan.io/tx/459qDGVG3sDD9wjZHSUQ6W5tVJMLu5r8YPYJf5mkoQ8GQvUnSU1Yv4R2FmLrsPCUV7chuw2idGU8Tdzm97uEDSya?cluster=devnet
+  - Top-ups +25 + +25 mUSDC:
+    https://solscan.io/tx/5E61emdJo3H5KGrVAGGtL2g1UKWzXjwMneePwaGdS9msUX1htyFo8q7X94bB5qbw6nn6NY2S7TbxGM918ePG83UU?cluster=devnet
+    ·
+    https://solscan.io/tx/4eBCVkUp3b8nD3AgvDKxbajeZV7ZdDEJj8gsN9wjqTCaLrcTxehmfFfR7C9euq9rsSiR9gMBoQJ5i8bHjx7jtUU6?cluster=devnet
+- Resolution of the first 24h market (→ NO) + claims:
+  https://solscan.io/tx/54QNk8kFuqujoHK24GPHR4XYEtZRtfX6mEY5gA1o8fwu2oY4A17NddJvrCRVeicUkTJAMzD2rW6ykcLRgjNQDCcX?cluster=devnet
+  ·
+  https://solscan.io/tx/66FC1HjK6JTEaigq5bKvrtsW3ZEay4nCtEbrbnHPVJFFchGYyFBYz8uV7eUgJJjmwWMjeL7MtBZvDoRKPSk9oo8c?cluster=devnet
+- Agent wallet after the 6 Dec 12:11 UTC tick: 2.365047475 SOL /
+  1,875.06 mUSDC (devnet).
+
+**The demo page is now live and interactive** —
+https://fithriyah9.github.io/oracle-market-agent/
+
+- **Live feed**: the page reads market accounts directly from Solana
+  devnet RPC (retry with backoff, re-check every 30 s) and shows live
+  status, implied YES price from pool reserves, and live LP depth. If
+  the live read ever fails, an amber **STALE** badge says so and the
+  page falls back to the last verified snapshot, labelled with its
+  timestamp — the feed never freezes silently.
+- **Clickable proof**: every market lists labelled Solscan links for
+  its create, top-up, swap, resolve and claim transactions (14 tx
+  links; all verified finalized, err=null, on 6 Dec 2026).
+- **Try it yourself**: (A) one click creates a throwaway in-browser
+  wallet and claims 1,000 test mUSDC from PREDICT's official faucet to
+  it — a real on-chain transfer; (B) connect Phantom/Solflare on
+  devnet and buy YES/NO on the live market — a real swap against the
+  agent's pool, signed by you. The trade module
+  (`demo-src/trade.js`, bundled by `scripts/build-demo-bundle.sh`) was
+  verified end-to-end from Node before shipping: swap of 3 mUSDC → YES
+  on the standing market, tx
+  https://solscan.io/tx/4ZdcFoo2nfsuUyTE9PAs3JCCFSMz7sfdudAYAGCJdHutCHzcwTnQ5WrJaTsZ66AkjYaypXiXBVDxTEqzUt1ANQjr?cluster=devnet
+  (`node scripts/test-trade-bundle.cjs` re-runs the whole proof).
+
 ## Devnet only — no real funds
 
 - Program: `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y` (pm-AMM)
@@ -110,7 +161,11 @@ npm run agent          # loop
 | `src/agent.cjs` | Main loop tying it together |
 | `scripts/fund.cjs` | Faucet claim + balance report |
 | `scripts/smoke.cjs` | Read-only end-to-end checks |
-| `demo/index.html` | Static demo page listing the agent's markets |
+| `scripts/sync-demo.cjs` | Registry → `demo/markets.json` + labelled proof links |
+| `scripts/test-trade-bundle.cjs` | End-to-end proof of the demo trade module (live decode + faucet + real swap) |
+| `scripts/build-demo-bundle.sh` | Rebuilds `demo/trade.bundle.js` from `demo-src/trade.js` (esbuild) |
+| `demo/index.html` | Live demo page: on-chain feed, proof links, visitor actions |
+| `demo-src/trade.js` | Shared trade/feed module bundled for the demo page |
 
 ## Notes
 
