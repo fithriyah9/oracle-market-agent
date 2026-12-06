@@ -33,6 +33,7 @@ const PROOF = {
     { label: "Create + seed 50 mUSDC", signature: "459qDGVG3sDD9wjZHSUQ6W5tVJMLu5r8YPYJf5mkoQ8GQvUnSU1Yv4R2FmLrsPCUV7chuw2idGU8Tdzm97uEDSya" },
     { label: "Liquidity top-up +25 mUSDC", signature: "5E61emdJo3H5KGrVAGGtL2g1UKWzXjwMneePwaGdS9msUX1htyFo8q7X94bB5qbw6nn6NY2S7TbxGM918ePG83UU" },
     { label: "Liquidity top-up +25 mUSDC (6 Dec 12:11 UTC)", signature: "4eBCVkUp3b8nD3AgvDKxbajeZV7ZdDEJj8gsN9wjqTCaLrcTxehmfFfR7C9euq9rsSiR9gMBoQJ5i8bHjx7jtUU6" },
+    { label: "Liquidity top-up +25 mUSDC (6 Dec 12:21 UTC)", signature: "3ZUie3AZuw2aybBbnmhD24SGEuEKfD4tqTbTxVDtzKAo1GUKgJqp7yiK45yvf1ojQCDR61PTwV2kkzfJmmWanA7t" },
     { label: "Swap 3 mUSDC → YES (via this page's trade module, Node-verified)", signature: "4ZdcFoo2nfsuUyTE9PAs3JCCFSMz7sfdudAYAGCJdHutCHzcwTnQ5WrJaTsZ66AkjYaypXiXBVDxTEqzUt1ANQjr" },
   ],
 };
