@@ -10,10 +10,14 @@
       "initialPriceBps": 5239,
       "expiryTs": 1796531236,
       "liquidityUsdc": 75,
-      "status": "live",
+      "status": "resolved",
       "createSignature": "5Ev3eVC46ewJgrj6jRyUWhQabzS3cNVi2ChsuSCPmcXa7Tnivz1Rg3ofLPA8DFCsgbhn3k5gst5nWNyWS5EfgGXB",
       "createdAt": "2026-12-05T04:27:18.000Z",
-      "recovered": "Record rebuilt from on-chain state on 2026-12-05: the create+seed tx finalised but the agent process died in the websocket confirmation step before registry.add ran. spotAtCreate not recoverable from chain (strike/name/initial price are from the on-chain account + agent log)."
+      "recovered": "Record rebuilt from on-chain state on 2026-12-05: the create+seed tx finalised but the agent process died in the websocket confirmation step before registry.add ran. spotAtCreate not recoverable from chain (strike/name/initial price are from the on-chain account + agent log).",
+      "outcome": "no",
+      "resolvePrice": 44174.96877117,
+      "resolveSignature": "54QNk8kFuqujoHK24GPHR4XYEtZRtfX6mEY5gA1o8fwu2oY4A17NddJvrCRVeicUkTJAMzD2rW6ykcLRgjNQDCcX",
+      "resolvedAt": "2026-12-06T04:36:58.230Z"
     },
     {
       "marketPda": "CvQpT2yJyKyRRq7yfb2wpLwJosazJeNB1q4XJk8ukqTz",
@@ -32,6 +36,20 @@
       "resolvePrice": 44651.64,
       "resolveSignature": "2GK3K5meZjnEUySjr9fwqi3tq4XrcqUkBvaJApYtUBWaL1t9AHcL9LENopgNRL225bof1snaxNV2vvE76TQj8L2H",
       "resolvedAt": "2026-12-05T04:37:29.874Z"
+    },
+    {
+      "marketPda": "24jWsf2XU53cW3mCHHyBrMqKqshNEvCQPoFmH3sAfskq",
+      "marketId": "256057587324823",
+      "name": "BTC above $44000 in 24h?",
+      "symbol": "BTC/USD",
+      "strike": 44000,
+      "spotAtCreate": 44160.61657689,
+      "initialPriceBps": 5462,
+      "expiryTs": 1796618221,
+      "liquidityUsdc": 75,
+      "status": "live",
+      "createSignature": "459qDGVG3sDD9wjZHSUQ6W5tVJMLu5r8YPYJf5mkoQ8GQvUnSU1Yv4R2FmLrsPCUV7chuw2idGU8Tdzm97uEDSya",
+      "createdAt": "2026-12-06T04:37:04.428Z"
     }
   ]
 }
