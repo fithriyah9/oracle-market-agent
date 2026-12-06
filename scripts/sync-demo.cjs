@@ -38,13 +38,62 @@ const PROOF = {
   ],
 };
 
+// Proof links for markets created after the hand-verified batches above
+// are derived from the signatures the lifecycle/resolver record in the
+// registry itself — every marathon market carries its full chain without
+// hand-editing this file. Labels mirror the hand-written ones exactly.
+function fmtUsd(x) {
+  return Number(x).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+function deriveProof(m) {
+  const out = [];
+  if (m.createSignature) {
+    out.push({
+      label: `Create + seed ${m.seedUsdc ?? m.liquidityUsdc} mUSDC`,
+      signature: m.createSignature,
+    });
+  }
+  if (m.swapYesSignature) {
+    out.push({
+      label: `Trader swap ${m.tradeUsdc ?? 3} mUSDC → YES`,
+      signature: m.swapYesSignature,
+    });
+  }
+  if (m.swapNoSignature) {
+    out.push({
+      label: `Trader swap ${m.tradeUsdc ?? 3} mUSDC → NO`,
+      signature: m.swapNoSignature,
+    });
+  }
+  if (m.resolveSignature) {
+    out.push({
+      label: `Resolve → ${(m.outcome || "").toUpperCase()} (Pyth $${fmtUsd(m.resolvePrice)})`,
+      signature: m.resolveSignature,
+    });
+  }
+  if (m.claimLpSignature) {
+    out.push({ label: "Agent claims LP residuals", signature: m.claimLpSignature });
+  }
+  if (m.claimWinningsSignature) {
+    out.push({ label: "Winner claims payout", signature: m.claimWinningsSignature });
+  }
+  if (m.agentClaimSignature) {
+    out.push({ label: "Agent claims winnings", signature: m.agentClaimSignature });
+  }
+  return out;
+}
+
 function main() {
   const regPath = path.join(__dirname, "..", "data", "markets.json");
   const outPath = path.join(__dirname, "..", "demo", "markets.json");
   const reg = JSON.parse(fs.readFileSync(regPath, "utf8"));
   const markets = (reg.markets || []).map((m) => ({
     ...m,
-    proof: PROOF[m.marketPda] || [],
+    proof: PROOF[m.marketPda] || deriveProof(m),
   }));
   const out = { updatedAt: new Date().toISOString(), markets };
   fs.writeFileSync(outPath, JSON.stringify(out, null, 2) + "\n");

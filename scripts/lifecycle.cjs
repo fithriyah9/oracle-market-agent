@@ -79,6 +79,7 @@ async function main() {
   const plan = await markets.planMarket("BTC/USD", DURATION_SECS);
   const record = await markets.createPlannedMarket(agentClient, plan, { depositUsdc: SEED_USDC });
   const marketPda = new PublicKey(record.marketPda);
+  registry.update(record.marketPda, { seedUsdc: SEED_USDC, tradeUsdc: TRADE_USDC, tenorSecs: DURATION_SECS });
   console.log(`[lifecycle] market: ${record.marketPda} expires ${new Date(record.expiryTs * 1000).toISOString()}`);
 
   // 2. Trader takes both sides so exactly one claim must succeed.
@@ -88,6 +89,10 @@ async function main() {
   console.log(`[lifecycle] swap ${TRADE_USDC} mUSDC -> YES (tx ${sigYes})`);
   const sigNo = await traderClient.send.swap(marketPda, "usdcToNo", micro, 0);
   console.log(`[lifecycle] swap ${TRADE_USDC} mUSDC -> NO (tx ${sigNo})`);
+  registry.update(record.marketPda, {
+    swapYesSignature: String(sigYes?.signature ?? sigYes),
+    swapNoSignature: String(sigNo?.signature ?? sigNo),
+  });
 
   // 3. Wait for expiry (+ a small buffer for the resolver's price read).
   for (;;) {
@@ -103,11 +108,26 @@ async function main() {
   console.log(`[lifecycle] resolved: outcome=${resolved?.outcome} resolveTx=${resolved?.resolveSignature}`);
 
   // 5. Trader claims winnings on the winning side.
+  let claimSig = null;
   try {
-    const sigClaim = await traderClient.send.claimWinnings(marketPda);
-    console.log(`[lifecycle] trader claimWinnings (tx ${sigClaim})`);
+    const resClaim = await traderClient.send.claimWinnings(marketPda);
+    claimSig = String(resClaim?.signature ?? resClaim);
+    registry.update(record.marketPda, { claimWinningsSignature: claimSig });
+    console.log(`[lifecycle] trader claimWinnings (tx ${claimSig})`);
   } catch (err) {
     console.log(`[lifecycle] trader claimWinnings failed: ${err.message}`);
+  }
+
+  // 5b. Agent claims its own winnings from the LP residuals it collected
+  // (keeps the agent's mUSDC liquid across long cycle runs). Best effort:
+  // the agent may hold no winning-side balance on some markets.
+  try {
+    const resAgentClaim = await agentClient.send.claimWinnings(marketPda);
+    const agentClaimSig = String(resAgentClaim?.signature ?? resAgentClaim);
+    registry.update(record.marketPda, { agentClaimSignature: agentClaimSig });
+    console.log(`[lifecycle] agent claimWinnings (tx ${agentClaimSig})`);
+  } catch (err) {
+    console.log(`[lifecycle] agent claimWinnings skipped: ${err.message}`);
   }
 
   console.log("[lifecycle] agent balances after:", await balances(conn, agent.publicKey));
@@ -115,10 +135,11 @@ async function main() {
   console.log("[lifecycle] SUMMARY " + JSON.stringify({
     marketPda: record.marketPda,
     createSignature: record.createSignature,
-    swapYesSignature: sigYes,
-    swapNoSignature: sigNo,
+    swapYesSignature: String(sigYes?.signature ?? sigYes),
+    swapNoSignature: String(sigNo?.signature ?? sigNo),
     outcome: resolved?.outcome ?? null,
     resolveSignature: resolved?.resolveSignature ?? null,
+    claimWinningsSignature: claimSig,
   }));
 }
 

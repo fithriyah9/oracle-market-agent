@@ -29,7 +29,9 @@ async function resolveExpired(client, { dryRun = false } = {}) {
     });
     // Best effort: collect any LP residuals the agent accrued on this market.
     try {
-      await client.send.claimLpResiduals(marketPda);
+      const lpRes = await client.send.claimLpResiduals(marketPda);
+      const lpSig = lpRes?.signature ?? (typeof lpRes === "string" ? lpRes : null);
+      if (lpSig) registry.update(m.marketPda, { claimLpSignature: lpSig });
     } catch (err) {
       console.log(`[resolver] claimLpResiduals skipped for ${m.marketPda}: ${err.message}`);
     }
