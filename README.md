@@ -119,6 +119,41 @@ https://fithriyah9.github.io/oracle-market-agent/
   https://solscan.io/tx/4ZdcFoo2nfsuUyTE9PAs3JCCFSMz7sfdudAYAGCJdHutCHzcwTnQ5WrJaTsZ66AkjYaypXiXBVDxTEqzUt1ANQjr?cluster=devnet
   (`node scripts/test-trade-bundle.cjs` re-runs the whole proof).
 
+### Evening update — 6 Dec 2026: fresh tick, traction table, technical video
+
+Another tick ran at 12:20 UTC while our technical video was being
+recorded: top-up +25 mUSDC to the standing market —
+https://solscan.io/tx/3ZUie3AZuw2aybBbnmhD24SGEuEKfD4tqTbTxVDtzKAo1GUKgJqp7yiK45yvf1ojQCDR61PTwV2kkzfJmmWanA7t?cluster=devnet
+(finalized, err=null). Running totals now: **3 markets · 225 mUSDC
+liquidity · 2 Pyth resolutions (one YES, one NO) · 3 swaps · 3 claims
+· 15/15 proof transactions verified finalized via devnet RPC (6 Dec
+2026)**. The standing market reads live at 125 mUSDC recorded depth
+(134.59 LP shares), YES 58.9%, ending 7 Dec 04:37 UTC. The full
+Claim | Evidence | Status table is in the project description on
+hackathons.solana.com and in the demo page's proof lists.
+
+**Trust model, stated plainly:** resolutions are keeper-resolved —
+the agent's key signs the resolve instruction; we do not claim to be
+trustless. The exact Pyth comparison price is published next to every
+resolution transaction so each outcome can be re-checked against the
+feed in one click.
+
+**Judge click-path (exactly three steps):**
+1. Open https://fithriyah9.github.io/oracle-market-agent/ — the
+   standing market is read live from the chain (status, YES price, LP
+   depth; STALE badge if a read ever fails).
+2. Click "Claim 1,000 mUSDC" — a throwaway in-browser wallet is
+   funded from the official PREDICT faucet (real on-chain transfer).
+3. Connect Phantom/Solflare (devnet) and buy YES/NO (3 mUSDC) on the
+   live market — a real swap against the agent's pool; the page links
+   your Solscan tx.
+
+**Technical video (1:16, 1080p):** a walkthrough built from the real
+6 Dec runs — the full-cycle tick (resolve → create → top-up), the
+demo module's live chain read, the fresh 12:20 UTC tick and its
+transaction, and the 15-link proof chain. It is attached to the
+hackathon submission.
+
 ## Devnet only — no real funds
 
 - Program: `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y` (pm-AMM)
