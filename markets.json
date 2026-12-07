@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T22:13:38.549Z",
+  "updatedAt": "2026-12-07T04:44:52.998Z",
   "markets": [
     {
       "marketPda": "CpeewG1zUTYcZ22yVGckCuvXac8RuJmD2ZTkFA4mDD1b",
@@ -92,9 +92,14 @@
       "initialPriceBps": 5462,
       "expiryTs": 1796618221,
       "liquidityUsdc": 125,
-      "status": "live",
+      "status": "resolved",
       "createSignature": "459qDGVG3sDD9wjZHSUQ6W5tVJMLu5r8YPYJf5mkoQ8GQvUnSU1Yv4R2FmLrsPCUV7chuw2idGU8Tdzm97uEDSya",
       "createdAt": "2026-12-06T04:37:04.428Z",
+      "outcome": "yes",
+      "resolvePrice": 47311.48943387,
+      "resolveSignature": "5RsFqExSZ6Cn1RjyWsRjzm4r41YJQKH5b3Fg6PHfTpxDFU5jECbYQbWsWgJyU4BTwN8ULArbG2wQhABHBmEp3VpM",
+      "resolvedAt": "2026-12-07T04:44:39.227Z",
+      "claimLpSignature": "45bSpwZ7MDzjPW9rhfHy6DCjpJmQq7NHkvQzkc2f57Cj9kQjMBBS629XopwEN627GDr4W1Rom8ydVHHxH99TP9bg",
       "proof": [
         {
           "label": "Create + seed 50 mUSDC",
@@ -3237,6 +3242,26 @@
         {
           "label": "Agent claims winnings",
           "signature": "admFc8HgiGWsVYBFtpDxMbKEA3roe96E48YxcmsQNRiG5oJUqHB9rEMExFw37VBdWuNHNeuoGgpyNR7thAWVChc"
+        }
+      ]
+    },
+    {
+      "marketPda": "H9FtjpVU3fowRGACfVR958dHyEQUZwgNvBNq1v33w3Ni",
+      "marketId": "24790939215560",
+      "name": "BTC above $47500 in 24h?",
+      "symbol": "BTC/USD",
+      "strike": 47500,
+      "spotAtCreate": 47325.80621086,
+      "initialPriceBps": 4534,
+      "expiryTs": 1796705082,
+      "liquidityUsdc": 75,
+      "status": "live",
+      "createSignature": "3bsD6CFnDwgFDEiuPKmgHGZxMFGXtwWBngAwTgwrNetiUdUKkLxwNaV5b1N1x7DxGaMhNR7YFQZLbi88AUuJuG5U",
+      "createdAt": "2026-12-07T04:44:44.671Z",
+      "proof": [
+        {
+          "label": "Create + seed 75 mUSDC",
+          "signature": "3bsD6CFnDwgFDEiuPKmgHGZxMFGXtwWBngAwTgwrNetiUdUKkLxwNaV5b1N1x7DxGaMhNR7YFQZLbi88AUuJuG5U"
         }
       ]
     }
