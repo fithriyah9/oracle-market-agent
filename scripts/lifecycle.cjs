@@ -9,7 +9,7 @@
 //   5. trader claims winnings on the winning side
 //
 // Usage:
-//   node scripts/lifecycle.cjs [durationSecs=420] [seedUsdc=25] [tradeUsdc=3]
+//   node scripts/lifecycle.cjs [durationSecs=420] [seedUsdc=25] [tradeUsdc=3] [symbol=BTC/USD]
 // Requires HERMES_HEADERS for the Pyth read at resolution time, the agent
 // wallet funded with SOL + mUSDC, and the trader wallet holding mUSDC
 // (data/trader-wallet.json, faucet-funded). Devnet only — no real funds.
@@ -25,7 +25,17 @@ const registry = require("../src/registry.cjs");
 const DURATION_SECS = Number(process.argv[2] || 420);
 const SEED_USDC = Number(process.argv[3] || 25);
 const TRADE_USDC = Number(process.argv[4] || 3);
-const TRADER_PATH = path.join(__dirname, "..", "data", "trader-wallet.json");
+const SYMBOL = process.argv[5] || "BTC/USD";
+// Strategy wallets (2026-12-08): three isolated trader wallets with
+// distinct deterministic rules, rotated by the squeeze driver.
+//   dual     — legacy behaviour: buy BOTH sides, TRADE_USDC each.
+//   momentum — one 2x swap on the side spot momentum favours
+//              (spot >= strike -> YES, else NO).
+//   revert   — one 2x swap AGAINST the seed skew (seed >= 50% YES ->
+//              buy NO, else buy YES): mean-reversion on the open.
+// ORACLE_TRADER_PATH picks the wallet file; ORACLE_STRATEGY the rule.
+const STRATEGY = process.env.ORACLE_STRATEGY || "dual";
+const TRADER_PATH = process.env.ORACLE_TRADER_PATH || path.join(__dirname, "..", "data", "trader-wallet.json");
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -76,22 +86,38 @@ async function main() {
   }
 
   // 1. Create the short market.
-  const plan = await markets.planMarket("BTC/USD", DURATION_SECS);
+  const plan = await markets.planMarket(SYMBOL, DURATION_SECS);
   const record = await markets.createPlannedMarket(agentClient, plan, { depositUsdc: SEED_USDC });
   const marketPda = new PublicKey(record.marketPda);
-  registry.update(record.marketPda, { seedUsdc: SEED_USDC, tradeUsdc: TRADE_USDC, tenorSecs: DURATION_SECS });
+  registry.update(record.marketPda, { seedUsdc: SEED_USDC, tradeUsdc: TRADE_USDC, tenorSecs: DURATION_SECS, strategy: STRATEGY, traderWallet: trader.publicKey.toString() });
   console.log(`[lifecycle] market: ${record.marketPda} expires ${new Date(record.expiryTs * 1000).toISOString()}`);
 
-  // 2. Trader takes both sides so exactly one claim must succeed.
+  // 2. Trader acts per its strategy rule (see header). Exactly one
+  // claim must succeed at step 5 whichever side wins.
   await sleep(5000);
   const micro = Math.round(TRADE_USDC * 1e6);
-  const sigYes = await traderClient.send.swap(marketPda, "usdcToYes", micro, 0);
-  console.log(`[lifecycle] swap ${TRADE_USDC} mUSDC -> YES (tx ${sigYes})`);
-  const sigNo = await traderClient.send.swap(marketPda, "usdcToNo", micro, 0);
-  console.log(`[lifecycle] swap ${TRADE_USDC} mUSDC -> NO (tx ${sigNo})`);
+  let sigYes = null, sigNo = null;
+  if (STRATEGY === "momentum" || STRATEGY === "revert") {
+    const big = micro * 2;
+    let goYes;
+    if (STRATEGY === "momentum") goYes = Number(record.spotAtCreate) >= Number(record.strike);
+    else goYes = Number(record.initialPriceBps) < 5000;
+    if (goYes) {
+      sigYes = await traderClient.send.swap(marketPda, "usdcToYes", big, 0);
+      console.log(`[lifecycle] [${STRATEGY}] swap ${TRADE_USDC * 2} mUSDC -> YES (tx ${sigYes})`);
+    } else {
+      sigNo = await traderClient.send.swap(marketPda, "usdcToNo", big, 0);
+      console.log(`[lifecycle] [${STRATEGY}] swap ${TRADE_USDC * 2} mUSDC -> NO (tx ${sigNo})`);
+    }
+  } else {
+    sigYes = await traderClient.send.swap(marketPda, "usdcToYes", micro, 0);
+    console.log(`[lifecycle] swap ${TRADE_USDC} mUSDC -> YES (tx ${sigYes})`);
+    sigNo = await traderClient.send.swap(marketPda, "usdcToNo", micro, 0);
+    console.log(`[lifecycle] swap ${TRADE_USDC} mUSDC -> NO (tx ${sigNo})`);
+  }
   registry.update(record.marketPda, {
-    swapYesSignature: String(sigYes?.signature ?? sigYes),
-    swapNoSignature: String(sigNo?.signature ?? sigNo),
+    swapYesSignature: sigYes ? String(sigYes?.signature ?? sigYes) : null,
+    swapNoSignature: sigNo ? String(sigNo?.signature ?? sigNo) : null,
   });
 
   // 3. Wait for expiry (+ a small buffer for the resolver's price read).

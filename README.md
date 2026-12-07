@@ -31,6 +31,42 @@ expiry ────► read Pyth again ──► resolveMarket(yes/no) ──►
 Example market: **"BTC above $44500 in 24h?"** — created and seeded
 entirely by the agent, with every step verifiable on Solscan (devnet).
 
+## Mission Control demo — what's new (8 Dec 2026)
+
+The demo at https://fithriyah9.github.io/oracle-market-agent/ is now an
+interactive Mission Control, not a static proof table:
+
+- **Live standing markets.** Long-horizon markets (216h–240h, BTC/SOL/
+  ETH) stay open and tradable through the whole judging window; the
+  hero strip shows the featured market's live pool price next to a
+  model fair value (same lognormal model the agent seeds with).
+- **7-transaction proof stepper + one-click audit.** Every market
+  carries its full proof chain (create+seed, YES swap, NO swap, Pyth
+  resolution, LP claim, trader claim, agent claim). The **"Audit a
+  random market"** button re-verifies a market's proofs live via RPC
+  in your browser: signature statuses, the on-chain winning side, and
+  the resolve-price-vs-strike direction.
+- **Mainnet truth panel.** The demo decodes **Velocity** SOL/BTC/ETH
+  perp market accounts directly from mainnet RPC — oracle price ±
+  confidence, TWAPs, open interest, margins — from raw account bytes
+  in the browser, cross-checked against Jupiter with the delta shown.
+  No third-party analytics API anywhere in the read path.
+- **Chain discovery + RPC failover.** The page discovers the agent's
+  markets straight from the program (`getProgramAccounts`, authority
+  memcmp) and fails over across RPC endpoints, so it keeps updating
+  live with zero repo commits. Calibration (Brier score of the seed
+  model vs realized outcomes) is computed in-browser from the same
+  data.
+- **Independent verification.** `scripts/verify-resolutions.cjs`
+  re-derives every recorded outcome from the Pyth benchmark price at
+  each market's exact expiry; `scripts/verify-security.cjs` runs the
+  adversarial probes (premature resolution, unauthorized resolution,
+  double claims) that the program must reject; the resolver itself
+  enforces a Pyth confidence guard (fresh ≤15 s read, price clearing
+  the strike by ≥1.0× the confidence interval, margin ratio recorded
+  per resolution). Unit tests + CI in `test/` and `.github/workflows/`.
+- Architecture and the mainnet migration path: `ARCHITECTURE.md`.
+
 ## Live proof — full run executed 5 Dec 2026 (devnet)
 
 **Demo page:** https://fithriyah9.github.io/oracle-market-agent/

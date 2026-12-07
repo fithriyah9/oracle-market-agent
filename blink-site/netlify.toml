@@ -1,0 +1,15 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/actions/trade"
+  to = "/.netlify/functions/trade"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/sponsor"
+  to = "/.netlify/functions/sponsor"
+  status = 200
+  force = true

@@ -1,0 +1,1 @@
+{"dependencies":{"@pm-amm/sdk":"0.2.0","@solana/spl-token":"^0.4.13","@solana/web3.js":"^1.98.0"},"description":"Solana Action (Blink) endpoint for Oracle Market Agent — one-click trades on the agent's live pm-AMM markets from any Blink client (Phantom, Solflare, X via dial.to).","name":"oracle-market-agent-blink","private":true,"type":"module","version":"1.0.0"}

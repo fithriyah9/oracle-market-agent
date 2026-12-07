@@ -1,0 +1,23 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci --no-audit --no-fund
+      - name: Syntax-check all sources
+        run: |
+          for f in src/*.cjs scripts/*.cjs test/*.cjs; do node --check "$f"; done
+      - name: Unit tests
+        run: node --test test/*.test.cjs
+      - name: Build demo bundle
+        run: |
+          npm install --no-save esbuild
+          ESBUILD=$PWD/node_modules/.bin/esbuild scripts/build-demo-bundle.sh
