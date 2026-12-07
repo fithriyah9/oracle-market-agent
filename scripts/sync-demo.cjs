@@ -36,6 +36,13 @@ const PROOF = {
     { label: "Liquidity top-up +25 mUSDC (6 Dec 12:21 UTC)", signature: "3ZUie3AZuw2aybBbnmhD24SGEuEKfD4tqTbTxVDtzKAo1GUKgJqp7yiK45yvf1ojQCDR61PTwV2kkzfJmmWanA7t" },
     { label: "Swap 3 mUSDC → YES (via this page's trade module, Node-verified)", signature: "4ZdcFoo2nfsuUyTE9PAs3JCCFSMz7sfdudAYAGCJdHutCHzcwTnQ5WrJaTsZ66AkjYaypXiXBVDxTEqzUt1ANQjr" },
   ],
+  // "BTC above $47500 in 24h?" — created 7 Dec 11:44 WIB by the rerun cron.
+  H9FtjpVU3fowRGACfVR958dHyEQUZwgNvBNq1v33w3Ni: [
+    { label: "Create + seed 50 mUSDC", signature: "3bsD6CFnDwgFDEiuPKmgHGZxMFGXtwWBngAwTgwrNetiUdUKkLxwNaV5b1N1x7DxGaMhNR7YFQZLbi88AUuJuG5U" },
+    { label: "Liquidity top-up +25 mUSDC", signature: "4319LevmECtKYoEgZJw2isrXDue4KY4XLkEA6uo2Vn2pe3zdL88BWf2xUbsgR6bJ7WDpnkqvNGBhNzN5WX1HWRvX" },
+    { label: "Trader swap 3 mUSDC → YES", signature: "3J94YtTzKiM3GDnei6civ8ag8NxsLq3Qu61UthSDBDAFgaDZ7FJT2QNsz8T1SAovcP9TSkZLkf2kcN3Exvot1t63" },
+    { label: "Trader swap 3 mUSDC → NO", signature: "2USiQjDXeLEbxFVH9vXXuvkr9MqGqTBzazKbVkqGnF6qteATTJtQ9mpULSLKDaLHKEbFHaHRECdGrknygNNSqPJf" },
+  ],
 };
 
 // Proof links for markets created after the hand-verified batches above
