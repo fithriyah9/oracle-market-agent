@@ -20,9 +20,12 @@ script in this repo.
    market (selected and verified on-chain at click time — currently
    the judging-window market "SOL above $60 in 288h?", live until
    2026-12-20):
-   **[▶ Open the Live Blink — self-hosted runner, no third party](https://fithriyah9.github.io/oracle-market-agent/blink.html)**
-   (a Solana Actions client hosted on our own demo site: it renders
-   the card straight from our endpoint and your wallet signs in place).
+   **[▶ Open the Live Blink — self-hosted runner, no third party](https://aesthetic-praline-f56bde.netlify.app/)**
+   (a Solana Actions client served by the same Netlify site as the
+   endpoint itself: it renders the card straight from our endpoint,
+   the endpoint does its devnet RPC work server-side, and your wallet
+   signs in place; mirror of the same runner:
+   https://fithriyah9.github.io/oracle-market-agent/blink.html).
    Secondary compatibility links (optional, not required):
    [Blink via dial.to (third-party, optional)](https://www.dial.to/?action=solana-action:https%3A%2F%2Faesthetic-praline-f56bde.netlify.app%2Fapi%2Factions%2Ftrade) ·
    raw Action URL for any Blink client:

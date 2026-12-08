@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Live Blink — Pyth Market Agent (Netlify-hosted Solana Action)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 1.2rem auto; max-width: 34rem; padding: 0 1rem; line-height: 1.5; color: #111; }
+  .card { border: 1px solid #ddd; border-radius: 12px; padding: 1.1rem 1.2rem; margin: 1rem 0; }
+  .badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: #e2f5e3; color: #14641c; border: 1px solid #7bc47f; }
+  .icon { width: 64px; height: 64px; border-radius: 12px; display: block; margin-bottom: 0.6rem; }
+  h1 { font-size: 1.25rem; margin: 0.3rem 0; }
+  .desc { color: #333; font-size: 0.95rem; }
+  button, a.btn { display: block; width: 100%; box-sizing: border-box; text-align: center; font-size: 1rem; padding: 0.7rem 1rem; border-radius: 8px; border: 1px solid #555; background: #111; color: #fff; cursor: pointer; margin: 0.55rem 0; text-decoration: none; }
+  a.btn.secondary, button.secondary { background: #fff; color: #111; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .params { display: flex; gap: 0.6rem; margin: 0.4rem 0; }
+  .params label { flex: 1; font-size: 0.88rem; color: #444; }
+  .params input, .params select { width: 100%; box-sizing: border-box; font-size: 1rem; padding: 0.5rem; border: 1px solid #bbb; border-radius: 6px; margin-top: 0.2rem; }
+  .status-line { font-size: 0.92rem; min-height: 1.3em; margin: 0.6rem 0; word-break: break-word; }
+  .err { color: #a00; }
+  .ok { color: #14641c; font-weight: 600; }
+  code { background: #f2f2f2; padding: 0.1rem 0.3rem; border-radius: 4px; word-break: break-all; }
+  .muted { color: #555; font-size: 0.88rem; }
+</style>
+</head>
+<body>
+<p class="muted"><a href="https://fithriyah9.github.io/oracle-market-agent/">← Pyth Market Agent demo</a> · <span class="badge">SELF-HOSTED BLINK</span></p>
+<p class="muted">
+  This page is a Solana Actions client served by the very same
+  Netlify site as our Action endpoint — no third-party Blink renderer
+  in between, and the endpoint does its devnet RPC work server-side.
+  Everything is <strong>devnet</strong> (mock USDC, no real funds):
+  <code id="endpoint-line">/api/actions/trade (this origin)</code>
+</p>
+
+<div class="card" id="action-card">
+  <p class="status-line" id="load-status">Loading the live Action…</p>
+  <img class="icon" id="action-icon" alt="" style="display:none" />
+  <h1 id="action-title"></h1>
+  <p class="desc" id="action-desc"></p>
+  <div id="action-buttons"></div>
+  <p class="status-line" id="status"></p>
+  <p class="status-line" id="result"></p>
+</div>
+
+<p class="muted">
+  How it works: on a button click this page connects your wallet
+  (Solflare / Phantom), asks the Action endpoint to build the swap
+  transaction for your account, your wallet signs and sends it to
+  devnet, and the confirmed Solscan link appears here. If no wallet is
+  found, open this page inside the Solflare or Phantom in-app browser.
+</p>
+
+<script src="https://fithriyah9.github.io/oracle-market-agent/trade.bundle.js"></script>
+<script>
+(function () {
+  "use strict";
+  var ENDPOINT = "/api/actions/trade";
+  var RELAY_URL = "/api/relay";
+  var RPC_URL = "https://api.devnet.solana.com";
+  var loadStatus = document.getElementById("load-status");
+  var statusEl = document.getElementById("status");
+  var resultEl = document.getElementById("result");
+  var btnBox = document.getElementById("action-buttons");
+
+  function setStatus(msg, isErr) {
+    statusEl.textContent = msg || "";
+    statusEl.className = "status-line" + (isErr ? " err" : "");
+  }
+  function b64ToBytes(b64) {
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  function getProvider() {
+    if (window.solflare && window.solflare.isSolflare) return window.solflare;
+    if (window.phantom && window.phantom.solana) return window.phantom.solana;
+    if (window.solana) return window.solana;
+    return null;
+  }
+
+  function bytesToB64(bytes) {
+    var s = "";
+    for (var i = 0; i < bytes.length; i += 0x8000) {
+      s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(s);
+  }
+
+  // Send path, anti-broadcast-failure design:
+  //  1. provider.signAndSendTransaction — the wallet broadcasts through
+  //     its own infrastructure; the browser never fetches an RPC host.
+  //  2. provider.signTransaction only — the signed bytes go to our
+  //     keyless Netlify relay, which broadcasts server-side.
+  async function sendViaProvider(provider, tx) {
+    if (provider.signAndSendTransaction) {
+      var sent = await provider.signAndSendTransaction(tx);
+      return (sent && sent.signature) || sent;
+    }
+    if (provider.signTransaction) {
+      var signed = await provider.signTransaction(tx);
+      var resp = await fetch(RELAY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ transaction: bytesToB64(signed.serialize()) })
+      });
+      var data = await resp.json().catch(function () { return {}; });
+      if (!resp.ok || !data.signature) {
+        throw new Error(data.message || ("relay broadcast failed (HTTP " + resp.status + ")"));
+      }
+      return data.signature;
+    }
+    throw new Error("this wallet can neither sign-and-send nor sign — try Solflare or Phantom");
+  }
+
+  // Confirmation polling goes through the relay (server-side RPC), so a
+  // mobile browser that cannot reach devnet RPC hosts can still confirm.
+  // Direct RPC polling is only a last-resort backup if the relay itself
+  // is unreachable.
+  async function pollConfirmation(sig, w3) {
+    var relayMisses = 0;
+    for (var i = 0; i < 30; i++) {
+      if (relayMisses < 3) {
+        try {
+          var r = await fetch(RELAY_URL + "?sig=" + encodeURIComponent(sig));
+          var d = await r.json();
+          if (d && d.err) return { confirmed: false, err: d.err };
+          if (d && (d.status === "confirmed" || d.status === "finalized")) return { confirmed: true };
+        } catch (e) { relayMisses++; }
+      } else {
+        try {
+          var st = await w3.connection(RPC_URL).getSignatureStatuses([sig]);
+          var v = st && st.value && st.value[0];
+          if (v && v.err) return { confirmed: false, err: v.err };
+          if (v && (v.confirmationStatus === "confirmed" || v.confirmationStatus === "finalized")) return { confirmed: true };
+        } catch (e) { /* keep waiting */ }
+      }
+      await new Promise(function (res) { setTimeout(res, 2000); });
+    }
+    return { confirmed: false };
+  }
+
+  function renderAction(meta) {
+    loadStatus.textContent = "";
+    if (meta.icon) {
+      var img = document.getElementById("action-icon");
+      img.src = meta.icon; img.style.display = "block";
+    }
+    document.getElementById("action-title").textContent = meta.title || "Solana Action";
+    document.getElementById("action-desc").textContent = meta.description || "";
+    var actions = (meta.links && meta.links.actions) || [];
+    actions.forEach(function (a) {
+      if (a.type === "external-link") {
+        var link = document.createElement("a");
+        link.className = "btn secondary";
+        link.href = a.href;
+        link.textContent = a.label;
+        btnBox.appendChild(link);
+        return;
+      }
+      if (a.type !== "transaction") return;
+      if (a.parameters && a.parameters.length) {
+        renderParameterized(a);
+        return;
+      }
+      var btn = document.createElement("button");
+      btn.textContent = a.label;
+      btn.addEventListener("click", function () { runAction(a.href, btn); });
+      btnBox.appendChild(btn);
+    });
+    if (!actions.length) setStatus("The Action returned no buttons — the market may have just resolved. Reload to fetch the current best open market.", true);
+  }
+
+  function renderParameterized(a) {
+    var wrap = document.createElement("div");
+    var row = document.createElement("div");
+    row.className = "params";
+    var inputs = {};
+    (a.parameters || []).forEach(function (p) {
+      var lab = document.createElement("label");
+      lab.textContent = p.label || p.name;
+      var input;
+      if (p.name === "side") {
+        input = document.createElement("select");
+        ["yes", "no"].forEach(function (v) {
+          var o = document.createElement("option"); o.value = v; o.textContent = v.toUpperCase(); input.appendChild(o);
+        });
+      } else {
+        input = document.createElement("input");
+        input.type = p.type === "number" ? "number" : "text";
+        if (p.name === "amount") { input.value = "3"; input.min = "1"; }
+      }
+      inputs[p.name] = input;
+      lab.appendChild(input);
+      row.appendChild(lab);
+    });
+    var btn = document.createElement("button");
+    btn.className = "secondary";
+    btn.textContent = a.label;
+    btn.addEventListener("click", function () {
+      var href = a.href;
+      Object.keys(inputs).forEach(function (name) {
+        href = href.split("{" + name + "}").join(encodeURIComponent(inputs[name].value || ""));
+      });
+      runAction(href, btn);
+    });
+    wrap.appendChild(row);
+    wrap.appendChild(btn);
+    btnBox.appendChild(wrap);
+  }
+
+  async function runAction(href, btn) {
+    resultEl.innerHTML = "";
+    var provider = getProvider();
+    if (!provider) {
+      setStatus("No Solana wallet found in this browser. Open this page inside the Solflare or Phantom in-app browser (devnet), then tap the button again.", true);
+      return;
+    }
+    if (!window.PmAgent) {
+      setStatus("The Solana web3 library (trade.bundle.js, served from our demo site) failed to load — check your connection and reload this page.", true);
+      return;
+    }
+    var w3 = window.PmAgent;
+    btn.disabled = true;
+    try {
+      setStatus("Connecting wallet…");
+      var conn = await provider.connect();
+      var pubkey = (conn && conn.publicKey) || provider.publicKey;
+      if (!pubkey) throw new Error("wallet did not return a public key");
+      var account = pubkey.toString();
+      setStatus("Wallet " + account.slice(0, 4) + "…" + account.slice(-4) + " connected (devnet). Building your transaction…");
+      var resp = await fetch(href, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ account: account })
+      });
+      var data = await resp.json().catch(function () { return {}; });
+      if (!resp.ok || !data.transaction) {
+        throw new Error(data.message || ("the Action endpoint answered HTTP " + resp.status));
+      }
+      if (data.message) setStatus(data.message);
+      var bytes = b64ToBytes(data.transaction);
+      var tx;
+      try { tx = w3.VersionedTransaction.deserialize(bytes); }
+      catch (e) { tx = w3.Transaction.from(bytes); }
+      setStatus("Transaction built. Approve it in your wallet…");
+      var sig = await sendViaProvider(provider, tx);
+      setStatus("Sent. Confirming on devnet (via relay)…");
+      var outcome = await pollConfirmation(sig, w3);
+      if (outcome.err) throw new Error("the transaction failed on-chain: " + JSON.stringify(outcome.err));
+      if (!outcome.confirmed) throw new Error("confirmation timed out — check the signature on Solscan before retrying");
+      setStatus("");
+      resultEl.innerHTML = '<span class="ok">✓ Trade confirmed on devnet.</span> ' +
+        '<a href="https://solscan.io/tx/' + sig + '?cluster=devnet">View the transaction on Solscan</a>' +
+        '<br><code>' + sig + "</code>";
+    } catch (e) {
+      setStatus("Could not complete the trade: " + (e && e.message ? e.message : String(e)), true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  fetch(ENDPOINT, { headers: { "Accept": "application/json" } })
+    .then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    })
+    .then(renderAction)
+    .catch(function (e) {
+      loadStatus.textContent = "Could not load the live Action from our endpoint (" + e.message + "). Check your connection and reload — this page never falls back to a third-party renderer.";
+      loadStatus.className = "status-line err";
+    });
+})();
+</script>
+</body>
+</html>

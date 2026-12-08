@@ -13,3 +13,9 @@
   to = "/.netlify/functions/sponsor"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/api/relay"
+  to = "/.netlify/functions/relay"
+  status = 200
+  force = true

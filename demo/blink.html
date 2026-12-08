@@ -56,6 +56,7 @@
 (function () {
   "use strict";
   var ENDPOINT = "https://aesthetic-praline-f56bde.netlify.app/api/actions/trade";
+  var RELAY_URL = "https://aesthetic-praline-f56bde.netlify.app/api/relay";
   var RPC_URL = "https://api.devnet.solana.com";
   var loadStatus = document.getElementById("load-status");
   var statusEl = document.getElementById("status");
@@ -77,6 +78,67 @@
     if (window.phantom && window.phantom.solana) return window.phantom.solana;
     if (window.solana) return window.solana;
     return null;
+  }
+
+  function bytesToB64(bytes) {
+    var s = "";
+    for (var i = 0; i < bytes.length; i += 0x8000) {
+      s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(s);
+  }
+
+  // Send path, anti-broadcast-failure design:
+  //  1. provider.signAndSendTransaction — the wallet broadcasts through
+  //     its own infrastructure; the browser never fetches an RPC host.
+  //  2. provider.signTransaction only — the signed bytes go to our
+  //     keyless Netlify relay, which broadcasts server-side.
+  async function sendViaProvider(provider, tx) {
+    if (provider.signAndSendTransaction) {
+      var sent = await provider.signAndSendTransaction(tx);
+      return (sent && sent.signature) || sent;
+    }
+    if (provider.signTransaction) {
+      var signed = await provider.signTransaction(tx);
+      var resp = await fetch(RELAY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ transaction: bytesToB64(signed.serialize()) })
+      });
+      var data = await resp.json().catch(function () { return {}; });
+      if (!resp.ok || !data.signature) {
+        throw new Error(data.message || ("relay broadcast failed (HTTP " + resp.status + ")"));
+      }
+      return data.signature;
+    }
+    throw new Error("this wallet can neither sign-and-send nor sign — try Solflare or Phantom");
+  }
+
+  // Confirmation polling goes through the relay (server-side RPC), so a
+  // mobile browser that cannot reach devnet RPC hosts can still confirm.
+  // Direct RPC polling is only a last-resort backup if the relay itself
+  // is unreachable.
+  async function pollConfirmation(sig, w3) {
+    var relayMisses = 0;
+    for (var i = 0; i < 30; i++) {
+      if (relayMisses < 3) {
+        try {
+          var r = await fetch(RELAY_URL + "?sig=" + encodeURIComponent(sig));
+          var d = await r.json();
+          if (d && d.err) return { confirmed: false, err: d.err };
+          if (d && (d.status === "confirmed" || d.status === "finalized")) return { confirmed: true };
+        } catch (e) { relayMisses++; }
+      } else {
+        try {
+          var st = await w3.connection(RPC_URL).getSignatureStatuses([sig]);
+          var v = st && st.value && st.value[0];
+          if (v && v.err) return { confirmed: false, err: v.err };
+          if (v && (v.confirmationStatus === "confirmed" || v.confirmationStatus === "finalized")) return { confirmed: true };
+        } catch (e) { /* keep waiting */ }
+      }
+      await new Promise(function (res) { setTimeout(res, 2000); });
+    }
+    return { confirmed: false };
   }
 
   function renderAction(meta) {
@@ -183,22 +245,11 @@
       try { tx = w3.VersionedTransaction.deserialize(bytes); }
       catch (e) { tx = w3.Transaction.from(bytes); }
       setStatus("Transaction built. Approve it in your wallet…");
-      var sent = await provider.signAndSendTransaction(tx);
-      var sig = (sent && sent.signature) || sent;
-      setStatus("Sent. Confirming on devnet…");
-      var connection = w3.connection(RPC_URL);
-      var confirmed = false, txErr = null;
-      for (var i = 0; i < 30; i++) {
-        var st = await connection.getSignatureStatuses([sig]);
-        var v = st && st.value && st.value[0];
-        if (v) {
-          if (v.err) { txErr = v.err; break; }
-          if (v.confirmationStatus === "confirmed" || v.confirmationStatus === "finalized") { confirmed = true; break; }
-        }
-        await new Promise(function (r) { setTimeout(r, 2000); });
-      }
-      if (txErr) throw new Error("the transaction failed on-chain: " + JSON.stringify(txErr));
-      if (!confirmed) throw new Error("confirmation timed out — check the signature on Solscan before retrying");
+      var sig = await sendViaProvider(provider, tx);
+      setStatus("Sent. Confirming on devnet (via relay)…");
+      var outcome = await pollConfirmation(sig, w3);
+      if (outcome.err) throw new Error("the transaction failed on-chain: " + JSON.stringify(outcome.err));
+      if (!outcome.confirmed) throw new Error("confirmation timed out — check the signature on Solscan before retrying");
       setStatus("");
       resultEl.innerHTML = '<span class="ok">✓ Trade confirmed on devnet.</span> ' +
         '<a href="https://solscan.io/tx/' + sig + '?cluster=devnet">View the transaction on Solscan</a>' +

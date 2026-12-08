@@ -44950,10 +44950,14 @@ Message: ${transactionMessage}.
   // demo-src/trade.js
   var CONFIG = {
     rpcUrl: "https://api.devnet.solana.com",
-    // Devnet RPC failover set (public endpoints, tried in order).
+    // Devnet RPC failover set (public endpoints, tried in order — all
+    // verified CORS-open for browser use 2026-12-08; distinct hosts so a
+    // wallet browser that blocks one hostname can still reach the chain).
     rpcUrls: [
       "https://api.devnet.solana.com",
-      "https://solana-devnet-rpc.publicnode.com"
+      "https://solana-devnet.api.onfinality.io/public",
+      "https://solana-devnet-rpc.publicnode.com",
+      "https://devnet.solana.com"
     ],
     programId: "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
     usdcMint: "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ",
