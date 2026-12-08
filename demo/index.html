@@ -103,6 +103,7 @@
     <a href="blink.html">blink.html</a>.
   </p>
   <p id="blink-live" class="muted">Endpoint status: LIVE — https://aesthetic-praline-f56bde.netlify.app (actions.json and /api/actions/trade verified live).</p>
+  <p>External real-user tx via Self-Hosted Blink Runner: Buy YES 3 mUSDC → +5.63 YES — <a href="https://solscan.io/tx/Eq1DPQm3yTcVmSz6Q7La2gJTbVrPuXiJzpLzG3LwgCRevG5LsjZEU1X3zyneiBxgLe846vq5KDy2ghmnuo663VM?cluster=devnet">Solscan proof</a> (personal Solflare wallet, finalized on devnet, 8 Dec 2026).</p>
 </section>
 
 <section id="guarantees">
@@ -399,7 +400,11 @@
     FEATURED_PDA = f ? f.pda : null;
     if (window.__updateBlink) window.__updateBlink();
     if (!f || !REG) {
-      line.textContent = "No live market right now — the resolved proof chains below are the record.";
+      var badge = document.getElementById("feed-badge");
+      var stillLoading = badge && badge.className.indexOf("loading") !== -1;
+      line.textContent = stillLoading
+        ? "Loading live market…"
+        : "No live market right now — the resolved proof chains below are the record.";
       fair.textContent = "";
       step.innerHTML = "";
       return;

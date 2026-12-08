@@ -145,7 +145,7 @@ function actionMetadata(origin, market, name, endTs) {
         { type: "transaction", label: "Buy NO · 3 mUSDC", href: `${base}&side=no&amount=3` },
         {
           type: "transaction",
-          label: "Buy {side} · {amount} mUSDC",
+          label: "Custom Buy — choose side & amount",
           href: `${base}&side={side}&amount={amount}`,
           parameters: [
             { name: "side", label: "Side (yes/no)", required: true, type: "text" },

@@ -34,6 +34,15 @@ script in this repo.
    [Blink via dial.to (third-party, optional)](https://www.dial.to/?action=solana-action:https%3A%2F%2Faesthetic-praline-f56bde.netlify.app%2Fapi%2Factions%2Ftrade%3Fmarket%3D7nm4j8w67NoZG5s3FCKEATG9PSa2e4un5sdzKTTbiiDq)
    for market `7nm4j8w67NoZG5s3FCKEATG9PSa2e4un5sdzKTTbiiDq`
    ("ETH above $1450 in 240h?").
+
+   **External Real User Tx (8 Dec 2026):** a real external user,
+   trading from a personal Solflare wallet
+   (`7F5bnRZoTV7kMaMSDRUWTSnBqtg6k173uZa3DkAvLEXH`), executed
+   **Buy YES · 3 mUSDC → +5.63 YES shares** in the judging-window
+   market "SOL above $60 in 288h?"
+   (`CLjZ8HGNccTBQgXZspSotUmf8nvitEUDof6tMHPtCKTP`) through the
+   Self-Hosted Blink Runner above — finalized on devnet:
+   [Solscan tx](https://solscan.io/tx/Eq1DPQm3yTcVmSz6Q7La2gJTbVrPuXiJzpLzG3LwgCRevG5LsjZEU1X3zyneiBxgLe846vq5KDy2ghmnuo663VM?cluster=devnet).
 3. **Verified On-Chain Explorer Proof** — every market's create /
    swap / resolve / claim chain is clickable in the
    [demo's markets table](https://fithriyah9.github.io/oracle-market-agent/),
@@ -114,6 +123,7 @@ real network:
   `GET /api/actions/trade` answer HTTP 200, and the trade endpoint
   sends open CORS headers (`Access-Control-Allow-Origin: *`), so
   any Blink client (Phantom, Solflare, or our self-hosted runner at
+  https://aesthetic-praline-f56bde.netlify.app/ — mirror:
   https://fithriyah9.github.io/oracle-market-agent/blink.html) renders Buy YES /
   Buy NO buttons for a live market anywhere Blinks are supported.
 
