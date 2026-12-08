@@ -35,14 +35,16 @@ script in this repo.
    for market `7nm4j8w67NoZG5s3FCKEATG9PSa2e4un5sdzKTTbiiDq`
    ("ETH above $1450 in 240h?").
 
-   **External Real User Tx (8 Dec 2026):** a real external user,
-   trading from a personal Solflare wallet
-   (`7F5bnRZoTV7kMaMSDRUWTSnBqtg6k173uZa3DkAvLEXH`), executed
-   **Buy YES · 3 mUSDC → +5.63 YES shares** in the judging-window
-   market "SOL above $60 in 288h?"
+   **External Real User Txs (8 Dec 2026):** 4 independent mobile
+   Blink wallets each executed **Buy YES · 3 mUSDC** in the
+   judging-window market "SOL above $60 in 288h?"
    (`CLjZ8HGNccTBQgXZspSotUmf8nvitEUDof6tMHPtCKTP`) through the
-   Self-Hosted Blink Runner above — finalized on devnet:
-   [Solscan tx](https://solscan.io/tx/Eq1DPQm3yTcVmSz6Q7La2gJTbVrPuXiJzpLzG3LwgCRevG5LsjZEU1X3zyneiBxgLe846vq5KDy2ghmnuo663VM?cluster=devnet).
+   Self-Hosted Blink Runner above — network fee ~0.00012 SOL per
+   tx, all finalized on devnet:
+   - `7F5bnR…AvLEXH` → +5.628643 YES — [Solscan tx](https://solscan.io/tx/Eq1DPQm3yTcVmSz6Q7La2gJTbVrPuXiJzpLzG3LwgCRevG5LsjZEU1X3zyneiBxgLe846vq5KDy2ghmnuo663VM?cluster=devnet)
+   - `79eYD3…FsEdUc` → +5.436928 YES — [Solscan tx](https://solscan.io/tx/4Hf7BDQBwyo5JGQNJXwBHQggTqugNvfVRq7Wnfcpnb63iAmVSQVWzgjd9aGF5LUvsEhjeQHkbAC4rZ2m6upRNyeU?cluster=devnet)
+   - `43YaUj…NmxQXg` → +5.10801 YES — [Solscan tx](https://solscan.io/tx/4iLMcYGRjCcbPwEr5Bt34NBZMP7s9TYjoohAZQcdDYghXV5ok6KA7DoLZwBM21qVV8HHx7Gmy1tskBeyZ5QmxfzG?cluster=devnet)
+   - `C6nsXF…LDc6CS` → +5.264247 YES — [Solscan tx](https://solscan.io/tx/3hECfsCNYq2VbkwZD4zWSGSneK9A57P6ymfbCcVDzU8jshCVMnNnDmUJagNcUerof5UTGBHUVEuK3fsLcczoiBBy?cluster=devnet)
 3. **Verified On-Chain Explorer Proof** — every market's create /
    swap / resolve / claim chain is clickable in the
    [demo's markets table](https://fithriyah9.github.io/oracle-market-agent/),
