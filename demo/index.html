@@ -77,6 +77,20 @@
   <div id="audit-output" class="muted" style="margin-top:0.4rem"></div>
 </div>
 
+<section id="blink">
+  <h2>Blink / Solana Action — one-click trades outside this page</h2>
+  <p>
+    The repo ships a complete Solana Action endpoint (<code>blink-site/</code>):
+    <code>GET /api/actions/trade?market=&lt;PDA&gt;</code> returns Action metadata with
+    Buy YES / Buy NO buttons; <code>POST</code> with <code>{account}</code> returns an
+    unsigned swap transaction built with the official <code>@pm-amm/sdk</code> instruction
+    builder — verified locally by simulation against a live market (accepted, 609k CU).
+    Any Blink client (Phantom, Solflare, dial.to) can render it — the endpoint is
+    deployed and live on Netlify (deploy guide in <code>blink-site/README-BLINK.md</code>).
+  </p>
+  <p id="blink-live" class="muted">Endpoint status: LIVE — https://aesthetic-praline-f56bde.netlify.app (actions.json and /api/actions/trade verified live).</p>
+</section>
+
 <p id="scorecard" class="muted">Scorecard loading…</p>
 <p id="quant-line" class="muted"></p>
 
@@ -93,6 +107,10 @@
   registry snapshot below — every time this page loads, and the agent
   wallet card is replaced with a live chain read when the feed connects.
   Nothing on this page is a hand-typed total.
+  <strong>On-chain explorer proof:</strong>
+  <a href="https://solscan.io/account/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet">program account (Solscan)</a> ·
+  <a href="https://solscan.io/account/H45g3gJojtgtXvrQJrYw5aSyn3uMHZtqKPgvKAnpDw7A?cluster=devnet">agent wallet (Solscan)</a> ·
+  every market in the table below carries its own clickable create / swap / resolve / claim proof links.
 </p>
 
 <h2>Markets created by the agent</h2>
@@ -122,7 +140,11 @@
     user count — with <strong>no venue API in between</strong>, then
     cross-checks the decoded oracle against Jupiter's independent
     mainnet price API. If the two ever disagree materially, both numbers
-    stay visible and the delta says so.
+    stay visible and the delta says so. The panel reads across a
+    multi-RPC failover set; if <em>every</em> public RPC is unreachable
+    from your browser, it falls back to a stored snapshot of the last
+    verified decode — rendered with a visible
+    <strong>SNAPSHOT — &lt;timestamp&gt;</strong> label, never blank.
   </p>
   <p><span id="mainnet-badge" class="badge loading">MAINNET: connecting…</span>
   <span id="mainnet-note" class="muted"></span></p>
@@ -202,19 +224,6 @@
   <div id="terminal-result"></div>
 </section>
 
-<section id="blink">
-  <h2>Blink / Solana Action — one-click trades outside this page</h2>
-  <p>
-    The repo ships a complete Solana Action endpoint (<code>blink-site/</code>):
-    <code>GET /api/actions/trade?market=&lt;PDA&gt;</code> returns Action metadata with
-    Buy YES / Buy NO buttons; <code>POST</code> with <code>{account}</code> returns an
-    unsigned swap transaction built with the official <code>@pm-amm/sdk</code> instruction
-    builder — verified locally by simulation against a live market (accepted, 609k CU).
-    Any Blink client (Phantom, Solflare, dial.to) can render it — the endpoint is
-    deployed and live on Netlify (deploy guide in <code>blink-site/README-BLINK.md</code>).
-  </p>
-  <p id="blink-live" class="muted">Endpoint status: LIVE — https://aesthetic-praline-f56bde.netlify.app (actions.json and /api/actions/trade verified live).</p>
-</section>
 
 <p class="muted">
   How the feed works: this page reads market accounts directly from
@@ -417,33 +426,47 @@
   }
 
   // ---------- Mainnet truth panel ----------
+  function renderMainnetRows(perps, jup) {
+    var rows = perps.map(function (p) {
+      if (p.error) return "<tr><td>" + esc(p.symbol) + "-PERP</td><td colspan=\"6\">decode unavailable: " + esc(p.error) + "</td></tr>";
+      var j = jup[p.symbol];
+      var delta = j ? ((p.oraclePrice - j) / j * 100) : null;
+      return "<tr><td>" + esc(p.name) + ' <a href="https://solscan.io/account/' + esc(p.address) + '">account</a></td>' +
+        "<td>$" + p.oraclePrice.toFixed(4) + "</td><td>$" + p.markTwap.toFixed(4) + "</td>" +
+        "<td>$" + Math.round(p.oiTotalUsd).toLocaleString("en-US") + "</td><td>" + p.users + "</td>" +
+        "<td>" + (j ? "$" + j.toFixed(4) : "n/a") + "</td>" +
+        "<td>" + (delta == null ? "n/a" : (delta >= 0 ? "+" : "") + delta.toFixed(2) + "%") + "</td></tr>";
+    });
+    document.querySelector("#mainnet-table tbody").innerHTML = rows.join("");
+    document.getElementById("mainnet-table").hidden = false;
+  }
+
   async function refreshMainnet() {
     var badge = document.getElementById("mainnet-badge");
     var note = document.getElementById("mainnet-note");
     try {
-      var results = await Promise.all([PmAgent.fetchMainnetPerps(), PmAgent.fetchJupiterPrices()]);
-      var perps = results[0];
-      JUP = results[1] || {};
-      var rows = perps.map(function (p) {
-        if (p.error) return "<tr><td>" + esc(p.symbol) + "-PERP</td><td colspan=\"6\">decode unavailable: " + esc(p.error) + "</td></tr>";
-        var j = JUP[p.symbol];
-        var delta = j ? ((p.oraclePrice - j) / j * 100) : null;
-        return "<tr><td>" + esc(p.name) + ' <a href="https://solscan.io/account/' + esc(p.address) + '">account</a></td>' +
-          "<td>$" + p.oraclePrice.toFixed(4) + "</td><td>$" + p.markTwap.toFixed(4) + "</td>" +
-          "<td>$" + Math.round(p.oiTotalUsd).toLocaleString("en-US") + "</td><td>" + p.users + "</td>" +
-          "<td>" + (j ? "$" + j.toFixed(4) : "n/a") + "</td>" +
-          "<td>" + (delta == null ? "n/a" : (delta >= 0 ? "+" : "") + delta.toFixed(2) + "%") + "</td></tr>";
-      });
-      document.querySelector("#mainnet-table tbody").innerHTML = rows.join("");
-      document.getElementById("mainnet-table").hidden = false;
-      badge.className = "badge live";
-      badge.textContent = "MAINNET: LIVE — decoded in your browser";
-      var slot = perps[0] && perps[0].slot ? perps[0].slot : "?";
-      note.textContent = "slot " + slot + " · refreshed " + new Date().toISOString().slice(11, 19) + " UTC";
+      // Live decode across the failover RPC set; if every endpoint is
+      // unreachable, loadMainnetPanel falls back to the stored snapshot
+      // (mainnet-snapshot.json) — the panel never goes blank.
+      var panel = await PmAgent.loadMainnetPanel({ snapshotUrl: "mainnet-snapshot.json" });
+      var perps = panel.perps;
+      JUP = panel.jupiter || {};
+      renderMainnetRows(perps, JUP);
       window.__mainnetPerps = perps;
+      if (panel.source === "snapshot") {
+        badge.className = "badge stale";
+        badge.textContent = "MAINNET: SNAPSHOT — " + panel.snapshotAt;
+        note.textContent = "live RPC unreachable from this browser — showing the last verified on-chain decode, stored with this page and labelled with its timestamp. Retrying live every 60s.";
+      } else {
+        badge.className = "badge live";
+        badge.textContent = "MAINNET: LIVE — decoded in your browser";
+        var slot = perps[0] && perps[0].slot ? perps[0].slot : "?";
+        note.textContent = "slot " + slot + " · refreshed " + new Date().toISOString().slice(11, 19) + " UTC";
+      }
       renderFeatured();
       renderHedge();
     } catch (err) {
+      // Reached ONLY when live RPC *and* the stored snapshot both fail.
       badge.className = "badge stale";
       badge.textContent = "MAINNET: unavailable — retrying";
       note.textContent = String(err && err.message ? err.message : err);

@@ -1,5 +1,37 @@
 # Pyth Market Agent
 
+Prediction markets are powerful, but for ordinary people they are
+effectively closed: creating one takes a market maker, entering one
+takes yet another trading app, and trusting the outcome takes faith
+that whoever runs the market will resolve it honestly. On Solana that
+changes — micro-fees make a 3-mUSDC market economical and Blinks put
+one-click entry inside the social apps people already use — so this
+agent creates, seeds, and resolves pm-AMM markets from Pyth price
+feeds, with every step proven on-chain (full Solscan proof chains on
+every market) and the pool's solvency audited by an independent
+script in this repo.
+
+## Judge 2-Minute Verification Path
+
+1. **Live Demo** — https://fithriyah9.github.io/oracle-market-agent/
+   (Mission Control: live markets, mainnet truth panel, solvency
+   auditor, Judge Clearing Terminal — all in the browser.)
+2. **Live Blink** — trade the featured market in one click from any
+   Blink client:
+   [Blink inspector (dial.to)](https://www.dial.to/?action=solana-action:https%3A%2F%2Faesthetic-praline-f56bde.netlify.app%2Fapi%2Factions%2Ftrade%3Fmarket%3D7nm4j8w67NoZG5s3FCKEATG9PSa2e4un5sdzKTTbiiDq)
+   for market `7nm4j8w67NoZG5s3FCKEATG9PSa2e4un5sdzKTTbiiDq`
+   ("ETH above $1450 in 240h?").
+3. **Verified On-Chain Explorer Proof** — every market's create /
+   swap / resolve / claim chain is clickable in the
+   [demo's markets table](https://fithriyah9.github.io/oracle-market-agent/),
+   under program
+   [`GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y` on Solscan (devnet)](https://solscan.io/account/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet);
+   the "Audit a random market" button re-verifies a proof chain live
+   via RPC in your browser.
+4. **Solvency / Security Audit & Tests** —
+   `node scripts/audit-solvency.cjs`, `node scripts/verify-security.cjs`,
+   and the unit suite: `node --test test/markets.test.cjs` (6/6).
+
 An autonomous AI agent that **creates prediction markets** on PREDICT's
 [pm-AMM](https://predict-pm-amm.dev), **provides their liquidity**, and
 **resolves them from Pyth price feeds** — on Solana devnet.

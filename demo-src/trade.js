@@ -353,10 +353,19 @@ export function fairYesPct({ spot, strike, horizonSecs, volAnnual = 0.6 }) {
 // agreed with Jupiter to <0.2% on SOL/BTC/ETH.
 export const MAINNET = {
   rpcUrl: "https://api.mainnet-beta.solana.com",
+  // Public mainnet failover set (tried in order, each with a hard
+  // timeout — the panel must degrade to its stored snapshot, never
+  // hang or go blank, when every endpoint is unreachable).
   rpcUrls: [
     "https://api.mainnet-beta.solana.com",
     "https://solana-rpc.publicnode.com",
+    "https://solana.drpc.org",
+    "https://rpc.ankr.com/solana",
   ],
+  // Stored decode of the same accounts, served next to the page.
+  // Used ONLY when every live RPC fails, and always rendered with
+  // its timestamp label so a judge can tell snapshot from live.
+  snapshotFile: "mainnet-snapshot.json",
   velocityProgram: "vELoC1audYbSYVRXn1vPaV8Axoa9oU6BYmNGZZBDZ1P",
   markets: [
     { symbol: "SOL", name: "SOL-PERP", index: 0, mint: "So11111111111111111111111111111111111111112" },
@@ -415,9 +424,20 @@ export function decodeVelocityPerp(data, slot) {
   };
 }
 
+// Race a promise against a hard timeout so one blackholed endpoint
+// cannot stall the failover chain (or the panel) indefinitely.
+export function withTimeout(promise, ms, label = "rpc") {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 // Fetch + decode the Velocity SOL/BTC/ETH perp markets from mainnet.
-export async function fetchMainnetPerps(rpcUrl = MAINNET.rpcUrl) {
-  const urls = [rpcUrl, ...MAINNET.rpcUrls.filter((u) => u !== rpcUrl)];
+export async function fetchMainnetPerps(rpcUrl = MAINNET.rpcUrl, urlsOverride = null) {
+  const base = urlsOverride && urlsOverride.length ? urlsOverride : MAINNET.rpcUrls;
+  const urls = [rpcUrl, ...base.filter((u) => u !== rpcUrl)];
   let lastErr;
   for (const url of urls) {
     try {
@@ -431,9 +451,13 @@ export async function fetchMainnetPerps(rpcUrl = MAINNET.rpcUrl) {
 
 async function fetchMainnetPerpsOnce(rpcUrl) {
   const conn = new Connection(rpcUrl, "confirmed");
-  const slot = await withRetry(() => conn.getSlot("confirmed"));
+  const slot = await withRetry(() =>
+    withTimeout(conn.getSlot("confirmed"), 10000, `getSlot via ${rpcUrl}`)
+  );
   const addrs = MAINNET.markets.map((m) => perpMarketPda(MAINNET.velocityProgram, m.index));
-  const infos = await withRetry(() => conn.getMultipleAccountsInfo(addrs, "confirmed"));
+  const infos = await withRetry(() =>
+    withTimeout(conn.getMultipleAccountsInfo(addrs, "confirmed"), 10000, `getMultipleAccountsInfo via ${rpcUrl}`)
+  );
   return MAINNET.markets.map((m, i) => {
     const info = infos[i];
     if (!info) return { symbol: m.symbol, address: addrs[i].toString(), error: "account not found" };
@@ -461,6 +485,61 @@ export async function fetchJupiterPrices() {
     if (e && e.usdPrice) out[m.symbol] = e.usdPrice;
   }
   return out;
+}
+
+// Load the stored mainnet snapshot (demo/mainnet-snapshot.json, served
+// next to the page). Cache-busted so a redeployed snapshot is picked up
+// immediately. Throws on HTTP error or malformed content — a snapshot
+// is only ever rendered when it carries a timestamp and real decoded
+// market rows.
+export async function fetchMainnetSnapshot(url = MAINNET.snapshotFile) {
+  const sep = url.includes("?") ? "&" : "?";
+  const res = await fetch(url + sep + "t=" + Date.now());
+  if (!res.ok) throw new Error(`snapshot HTTP ${res.status}`);
+  const snap = await res.json();
+  if (!snap || !snap.snapshotAt || !Array.isArray(snap.perps) || !snap.perps.length) {
+    throw new Error("snapshot malformed (no timestamp or no markets)");
+  }
+  return snap;
+}
+
+// The mainnet panel's data decision, kept in this module so Node can
+// exercise the exact logic the page runs (scripts/simulate-rpc-dead.cjs):
+//   1. live decode across the failover RPC set (Jupiter cross-check is
+//      best-effort — its failure never blanks the panel);
+//   2. if live fails entirely (or every market row is an error), fall
+//      back to the stored snapshot and say so via source:"snapshot"
+//      plus the snapshot's own timestamp.
+// Only when BOTH live and snapshot fail does this throw — that is the
+// only path on which the page may show "unavailable".
+export async function loadMainnetPanel(opts = {}) {
+  const fetchPerps =
+    opts.fetchPerps || (() => fetchMainnetPerps(opts.rpcUrl, opts.rpcUrls));
+  const fetchJup = opts.fetchJupiter || fetchJupiterPrices;
+  const loadSnap =
+    opts.loadSnapshot || (() => fetchMainnetSnapshot(opts.snapshotUrl));
+  let jupiter = {};
+  try {
+    jupiter = (await fetchJup()) || {};
+  } catch {
+    jupiter = {}; // second source is a cross-check, never a dependency
+  }
+  try {
+    const perps = await fetchPerps();
+    if (!perps || !perps.length || perps.every((p) => p.error)) {
+      throw new Error("no decodable mainnet markets from any RPC endpoint");
+    }
+    return { source: "live", perps, jupiter };
+  } catch (liveErr) {
+    const snap = await loadSnap();
+    return {
+      source: "snapshot",
+      perps: snap.perps,
+      jupiter: snap.jupiter || {},
+      snapshotAt: snap.snapshotAt,
+      liveError: liveErr && liveErr.message ? liveErr.message : String(liveErr),
+    };
+  }
 }
 
 export { PublicKey, Transaction };
