@@ -37,11 +37,18 @@ const PROOF = {
     { label: "Swap 3 mUSDC → YES (via this page's trade module, Node-verified)", signature: "4ZdcFoo2nfsuUyTE9PAs3JCCFSMz7sfdudAYAGCJdHutCHzcwTnQ5WrJaTsZ66AkjYaypXiXBVDxTEqzUt1ANQjr" },
   ],
   // "BTC above $47500 in 24h?" — created 7 Dec 11:44 WIB by the rerun cron.
+  // Resolved NO 8 Dec 11:51 WIB (Pyth $47,153.51); LP + winnings claims
+  // added 8 Dec 12:00 WIB after the lifecycle's resolve sweep (see
+  // hidden_files/marathon-run-log-2026-12-08-1130.md).
   H9FtjpVU3fowRGACfVR958dHyEQUZwgNvBNq1v33w3Ni: [
     { label: "Create + seed 50 mUSDC", signature: "3bsD6CFnDwgFDEiuPKmgHGZxMFGXtwWBngAwTgwrNetiUdUKkLxwNaV5b1N1x7DxGaMhNR7YFQZLbi88AUuJuG5U" },
     { label: "Liquidity top-up +25 mUSDC", signature: "4319LevmECtKYoEgZJw2isrXDue4KY4XLkEA6uo2Vn2pe3zdL88BWf2xUbsgR6bJ7WDpnkqvNGBhNzN5WX1HWRvX" },
     { label: "Trader swap 3 mUSDC → YES", signature: "3J94YtTzKiM3GDnei6civ8ag8NxsLq3Qu61UthSDBDAFgaDZ7FJT2QNsz8T1SAovcP9TSkZLkf2kcN3Exvot1t63" },
     { label: "Trader swap 3 mUSDC → NO", signature: "2USiQjDXeLEbxFVH9vXXuvkr9MqGqTBzazKbVkqGnF6qteATTJtQ9mpULSLKDaLHKEbFHaHRECdGrknygNNSqPJf" },
+    { label: "Resolve → NO (Pyth $47,153.51)", signature: "2wLJ6dLgrckc3KEmoJxHfQyfUow995pvkcTYcFHkXc5Vo51GjZjCAX5xdm99VWAMMzrKMB1WaNAfHuCbyMSKBv6U" },
+    { label: "Agent claims LP residuals", signature: "5ghEN3SoXd3d66CEzjydr1Lz7aQgtjahfaCTWFHehoUYWvQ5RCeo3MtNAkBbGCAzs5EC1pJA5bWkzGtC6oESFcn6" },
+    { label: "Winner claims payout", signature: "4rsCv89jtnHEWEawmD7rxSEgrxP6Pt9hmCLtdjQUS7ySfcPSbniLW8xwACG4Y8X5rqLQCQc7yCoGy64bsRaoNxxE" },
+    { label: "Agent claims winnings", signature: "3u53XqEp1XKzanAVeh1mQvDpiS8LfzhrsA3FHebtNjxDXwKGamQ5JnHvcWZpR1A3dXUtHX8E3qdoyEehR9yijEEb" },
   ],
 };
 
