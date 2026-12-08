@@ -19,10 +19,16 @@ script in this repo.
 2. **Live Blink** — one stable URL that always trades the best OPEN
    market (selected and verified on-chain at click time — currently
    the judging-window market "SOL above $60 in 288h?", live until
-   2026-12-20), from any Blink client:
-   [Blink inspector (dial.to) — auto-active market](https://www.dial.to/?action=solana-action:https%3A%2F%2Faesthetic-praline-f56bde.netlify.app%2Fapi%2Factions%2Ftrade)
+   2026-12-20):
+   **[▶ Open the Live Blink — self-hosted runner, no third party](https://fithriyah9.github.io/oracle-market-agent/blink.html)**
+   (a Solana Actions client hosted on our own demo site: it renders
+   the card straight from our endpoint and your wallet signs in place).
+   Secondary compatibility links (optional, not required):
+   [Blink via dial.to (third-party, optional)](https://www.dial.to/?action=solana-action:https%3A%2F%2Faesthetic-praline-f56bde.netlify.app%2Fapi%2Factions%2Ftrade) ·
+   raw Action URL for any Blink client:
+   `solana-action:https://aesthetic-praline-f56bde.netlify.app/api/actions/trade`
    Featured market, direct:
-   [Blink inspector (dial.to)](https://www.dial.to/?action=solana-action:https%3A%2F%2Faesthetic-praline-f56bde.netlify.app%2Fapi%2Factions%2Ftrade%3Fmarket%3D7nm4j8w67NoZG5s3FCKEATG9PSa2e4un5sdzKTTbiiDq)
+   [Blink via dial.to (third-party, optional)](https://www.dial.to/?action=solana-action:https%3A%2F%2Faesthetic-praline-f56bde.netlify.app%2Fapi%2Factions%2Ftrade%3Fmarket%3D7nm4j8w67NoZG5s3FCKEATG9PSa2e4un5sdzKTTbiiDq)
    for market `7nm4j8w67NoZG5s3FCKEATG9PSa2e4un5sdzKTTbiiDq`
    ("ETH above $1450 in 240h?").
 3. **Verified On-Chain Explorer Proof** — every market's create /
@@ -104,7 +110,8 @@ real network:
   Action / Blink endpoint is deployed and live: `actions.json` and
   `GET /api/actions/trade` answer HTTP 200, and the trade endpoint
   sends open CORS headers (`Access-Control-Allow-Origin: *`), so
-  any Blink client (Phantom, Solflare, dial.to) renders Buy YES /
+  any Blink client (Phantom, Solflare, or our self-hosted runner at
+  https://fithriyah9.github.io/oracle-market-agent/blink.html) renders Buy YES /
   Buy NO buttons for a live market anywhere Blinks are supported.
 
 ## Why

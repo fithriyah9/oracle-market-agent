@@ -18102,7 +18102,7 @@ Missing signature for public key${sigErrors.missing.length === 1 ? "" : "(s)"} [
           });
         }
       };
-      var VersionedTransaction = class _VersionedTransaction {
+      var VersionedTransaction2 = class _VersionedTransaction {
         get version() {
           return this.message.version;
         }
@@ -24979,7 +24979,7 @@ Message: ${transactionMessage}.
       exports.VOTE_PROGRAM_ID = VOTE_PROGRAM_ID;
       exports.ValidatorInfo = ValidatorInfo;
       exports.VersionedMessage = VersionedMessage;
-      exports.VersionedTransaction = VersionedTransaction;
+      exports.VersionedTransaction = VersionedTransaction2;
       exports.VoteAccount = VoteAccount;
       exports.VoteAuthorizationLayout = VoteAuthorizationLayout;
       exports.VoteInit = VoteInit;
@@ -27125,6 +27125,7 @@ Message: ${transactionMessage}.
     MAINNET: () => MAINNET,
     PublicKey: () => import_web315.PublicKey,
     Transaction: () => import_web315.Transaction,
+    VersionedTransaction: () => import_web315.VersionedTransaction,
     claimFaucet: () => claimFaucet,
     claimLpWithSigner: () => claimLpWithSigner,
     claimWinningsWithSigner: () => claimWinningsWithSigner,

@@ -36,6 +36,7 @@
   .stepper { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
   .step { border: 1px solid #7bc47f; background: #e2f5e3; border-radius: 999px; padding: 0.12rem 0.6rem; font-size: 0.8rem; font-weight: 600; }
   .step a { color: #14641c; text-decoration: none; }
+  a.blink-primary { display: inline-block; font-size: 1.05rem; font-weight: 700; padding: 0.7rem 1.2rem; border-radius: 8px; border: 1px solid #14641c; background: #14641c; color: #fff; text-decoration: none; margin: 0.4rem 0; }
   .arrow { color: #888; font-size: 0.8rem; }
 </style>
 </head>
@@ -85,8 +86,18 @@
     Buy YES / Buy NO buttons; <code>POST</code> with <code>{account}</code> returns an
     unsigned swap transaction built with the official <code>@pm-amm/sdk</code> instruction
     builder — verified locally by simulation against a live market (accepted, 609k CU).
-    Any Blink client (Phantom, Solflare, dial.to) can render it — the endpoint is
+    Any standard Blink client (Phantom, Solflare, or the self-hosted
+    runner linked below) can render it — the endpoint is
     deployed and live on Netlify (deploy guide in <code>blink-site/README-BLINK.md</code>).
+  </p>
+  <p>
+    <a class="blink-primary" href="blink.html">▶ Open the Live Blink (self-hosted, no third party)</a>
+  </p>
+  <p class="muted">
+    The button above runs the Blink in a Solana Actions client hosted on
+    this very site — it renders the card straight from our endpoint and
+    your wallet signs in place. No external Blink renderer is involved,
+    so it cannot die with someone else's deployment.
   </p>
   <p id="blink-live" class="muted">Endpoint status: LIVE — https://aesthetic-praline-f56bde.netlify.app (actions.json and /api/actions/trade verified live).</p>
 </section>
@@ -807,9 +818,10 @@
     var pda = FEATURED_PDA || BLINK_FALLBACK_PDA;
     var tradeUrl = BLINK_BASE + "/api/actions/trade?market=" + pda;
     document.getElementById("blink-live").innerHTML =
-      'Endpoint LIVE: <a href="' + BLINK_BASE + '/actions.json">actions.json</a> · ' +
+      'Endpoint LIVE: <a href="blink.html"><b>self-hosted Blink runner</b></a> · ' +
+      '<a href="' + BLINK_BASE + '/actions.json">actions.json</a> · ' +
       '<a href="' + tradeUrl + '">trade the featured market</a> · ' +
-      '<a href="https://www.dial.to/?action=solana-action:' + encodeURIComponent(tradeUrl) + '">open in the Blink inspector</a>';
+      '<a href="https://www.dial.to/?action=solana-action:' + encodeURIComponent(tradeUrl) + '">Blink via dial.to (third-party, optional)</a>';
   }
   window.__updateBlink = renderBlink;
   if (BLINK_BASE) renderBlink();

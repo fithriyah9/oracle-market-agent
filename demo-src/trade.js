@@ -15,6 +15,7 @@ import {
   PublicKey,
   Keypair,
   Transaction,
+  VersionedTransaction,
 } from "@solana/web3.js";
 import { AnchorProvider } from "@anchor-lang/core";
 import { PmAmmClient, i80f48ToNumber } from "@pm-amm/sdk";
@@ -555,4 +556,4 @@ export async function loadMainnetPanel(opts = {}) {
   }
 }
 
-export { PublicKey, Transaction };
+export { PublicKey, Transaction, VersionedTransaction };
