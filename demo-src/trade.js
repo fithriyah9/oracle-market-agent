@@ -435,13 +435,18 @@ export function withTimeout(promise, ms, label = "rpc") {
 }
 
 // Fetch + decode the Velocity SOL/BTC/ETH perp markets from mainnet.
+// Records which endpoint actually served the decode so the page's
+// guarantees panel can name it (proof, not a claim).
+let lastMainnetRpcUrl = null;
 export async function fetchMainnetPerps(rpcUrl = MAINNET.rpcUrl, urlsOverride = null) {
   const base = urlsOverride && urlsOverride.length ? urlsOverride : MAINNET.rpcUrls;
   const urls = [rpcUrl, ...base.filter((u) => u !== rpcUrl)];
   let lastErr;
   for (const url of urls) {
     try {
-      return await fetchMainnetPerpsOnce(url);
+      const out = await fetchMainnetPerpsOnce(url);
+      lastMainnetRpcUrl = url;
+      return out;
     } catch (err) {
       lastErr = err;
     }
@@ -529,7 +534,13 @@ export async function loadMainnetPanel(opts = {}) {
     if (!perps || !perps.length || perps.every((p) => p.error)) {
       throw new Error("no decodable mainnet markets from any RPC endpoint");
     }
-    return { source: "live", perps, jupiter };
+    return {
+      source: "live",
+      perps,
+      jupiter,
+      rpcUrls: MAINNET.rpcUrls,
+      servedByRpc: lastMainnetRpcUrl,
+    };
   } catch (liveErr) {
     const snap = await loadSnap();
     return {
@@ -537,6 +548,8 @@ export async function loadMainnetPanel(opts = {}) {
       perps: snap.perps,
       jupiter: snap.jupiter || {},
       snapshotAt: snap.snapshotAt,
+      rpcUrls: MAINNET.rpcUrls,
+      servedByRpc: null,
       liveError: liveErr && liveErr.message ? liveErr.message : String(liveErr),
     };
   }

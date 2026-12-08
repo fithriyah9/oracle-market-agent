@@ -91,6 +91,27 @@
   <p id="blink-live" class="muted">Endpoint status: LIVE — https://aesthetic-praline-f56bde.netlify.app (actions.json and /api/actions/trade verified live).</p>
 </section>
 
+<section id="guarantees">
+  <h2>Production Guarantees — live status</h2>
+  <div class="cards">
+    <div class="card"><b id="guar-solvency">…</b><span>Solvency Auditor — <span id="guar-solvency-note">checking…</span></span></div>
+    <div class="card"><b id="guar-security">…</b><span>Security Probes — <span id="guar-security-note">checking…</span></span></div>
+    <div class="card"><b id="guar-mainnet">…</b><span>Mainnet RPC failover — <span id="guar-mainnet-note">connecting…</span></span></div>
+  </div>
+  <p class="muted">
+    The auditor and the probes run server-side (they walk transaction
+    chains and fire adversarial transactions at the live program), so
+    their rows show the <strong>last verified run</strong> — recorded
+    with its timestamp in <code>guarantees-status.json</code> by
+    <code>node scripts/gen-guarantees-status.cjs</code>, which writes a
+    green state only when the underlying run itself passed. The mainnet
+    row is <strong>live from this browser</strong>, from the same
+    <code>loadMainnetPanel</code> path as the
+    <a href="#mainnet">mainnet panel</a> below: a 4-endpoint failover
+    set that degrades to a timestamp-labelled snapshot — never blank.
+  </p>
+</section>
+
 <p id="scorecard" class="muted">Scorecard loading…</p>
 <p id="quant-line" class="muted"></p>
 
@@ -441,6 +462,76 @@
     document.getElementById("mainnet-table").hidden = false;
   }
 
+  // ---------- Production Guarantees strip ----------
+  // Solvency + security rows come from guarantees-status.json (the
+  // recorded last verified runs of scripts/audit-solvency.cjs and
+  // scripts/verify-security.cjs, written by
+  // scripts/gen-guarantees-status.cjs). The mainnet row is rendered by
+  // renderGuaranteeMainnet from the SAME loadMainnetPanel result the
+  // mainnet panel below uses — no second data path, nothing typed in.
+  function hostOf(u) {
+    try { return new URL(u).hostname; } catch { return u; }
+  }
+
+  async function refreshGuarantees() {
+    // Stash the stored snapshot's timestamp so the mainnet row can
+    // label the armed fallback even while live decode is succeeding.
+    try {
+      var snap = await PmAgent.fetchMainnetSnapshot("mainnet-snapshot.json");
+      window.__snapshotAt = snap.snapshotAt;
+    } catch { /* fallback label simply omits the timestamp */ }
+    try {
+      var res = await fetch("guarantees-status.json?t=" + Date.now());
+      if (!res.ok) throw new Error("guarantees-status.json HTTP " + res.status);
+      var st = await res.json();
+      var sv = st.solvency || {};
+      document.getElementById("guar-solvency").textContent =
+        sv.ok ? "✓ VERIFIED — " + sv.reconciled + "/" + sv.audited + " reconcile" : "✗ NOT GREEN";
+      document.getElementById("guar-solvency-note").textContent =
+        (sv.detail || sv.error || "no detail recorded") + " · last verified " + st.generatedAt;
+      var sc = st.security || {};
+      document.getElementById("guar-security").textContent =
+        sc.ok ? "✓ VERIFIED — " + sc.passed + "/" + sc.total + " rejected" : "✗ NOT GREEN";
+      document.getElementById("guar-security-note").textContent =
+        (sc.detail || sc.error || "no detail recorded") + " · last verified " + st.generatedAt;
+    } catch (err) {
+      document.getElementById("guar-solvency").textContent = "—";
+      document.getElementById("guar-solvency-note").textContent =
+        "status file unavailable from this origin (" + (err && err.message ? err.message : err) + ")";
+      document.getElementById("guar-security").textContent = "—";
+      document.getElementById("guar-security-note").textContent =
+        "status file unavailable from this origin";
+    }
+  }
+
+  function renderGuaranteeMainnet(panel, err) {
+    var b = document.getElementById("guar-mainnet");
+    var note = document.getElementById("guar-mainnet-note");
+    if (!b || !note) return;
+    if (err) {
+      // Reached only when live RPC *and* the stored snapshot both fail.
+      b.textContent = "✗ unavailable — retrying";
+      note.textContent = String(err && err.message ? err.message : err);
+      return;
+    }
+    var n = (panel.rpcUrls || []).length;
+    var hosts = (panel.rpcUrls || []).map(hostOf).join(", ");
+    if (panel.source === "snapshot") {
+      b.textContent = "SNAPSHOT — " + panel.snapshotAt;
+      note.textContent =
+        "every live RPC unreachable from this browser — showing the stored verified decode; " +
+        n + " endpoints in rotation (" + hosts + "), retrying live every 60s";
+    } else {
+      var slot = panel.perps && panel.perps[0] && panel.perps[0].slot ? panel.perps[0].slot : "?";
+      b.textContent = "● LIVE — " + n + "-RPC failover";
+      note.textContent =
+        "decoded via " + (panel.servedByRpc ? hostOf(panel.servedByRpc) : "the failover set") +
+        " · slot " + slot + " · rotation: " + hosts +
+        " · snapshot fallback armed" +
+        (window.__snapshotAt ? " (stored decode " + window.__snapshotAt + ")" : "");
+    }
+  }
+
   async function refreshMainnet() {
     var badge = document.getElementById("mainnet-badge");
     var note = document.getElementById("mainnet-note");
@@ -465,11 +556,13 @@
       }
       renderFeatured();
       renderHedge();
+      renderGuaranteeMainnet(panel, null);
     } catch (err) {
       // Reached ONLY when live RPC *and* the stored snapshot both fail.
       badge.className = "badge stale";
       badge.textContent = "MAINNET: unavailable — retrying";
       note.textContent = String(err && err.message ? err.message : err);
+      renderGuaranteeMainnet(null, err);
     }
   }
 
@@ -790,6 +883,7 @@
     btn.disabled = false;
   });
 
+  refreshGuarantees();
   fetchRegistry(0)
     .then(function (reg) {
       REG = reg;
