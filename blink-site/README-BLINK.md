@@ -30,6 +30,28 @@ The Netlify account `honda768a` is already signed up and verified.
 
 ## Notes
 
+- **Auto-active URL (judging-proof):** `https://<site>.netlify.app/api/actions/trade`
+  with NO `?market=` never 400s and never points at a resolved market:
+  the handler verifies candidates against chain state at request time —
+  first the dedicated judging-window market ("SOL above $60 in 288h?",
+  PDA `CLjZ8HGNccTBQgXZspSotUmf8nvitEUDof6tMHPtCKTP`, expiry
+  2026-12-20), otherwise the open market with the longest remaining
+  life discovered from the demo's live registry feed. The `?market=`
+  form keeps working unchanged.
+- **Zero-friction mUSDC:** on POST, if the requesting wallet holds
+  less mUSDC than the trade amount, the handler first triggers
+  PREDICT's official devnet faucet for that wallet (the faucet's own
+  wallet signs; this endpoint holds no keys) and gives the claim a few
+  seconds to land before building the swap. If the faucet is at its
+  hourly/daily cap, the swap is still built and the response message
+  says so honestly, pointing at the demo's claim flow. The card also
+  carries a "1. Claim Free Test mUSDC" external-link button to the
+  demo. Faucet daily cap observed 2026-12-08 (~9h reset).
+- **Spec headers:** the function returns the full Solana Actions
+  header set (CORS `*`, allow-methods/headers, `X-Action-Version`,
+  devnet `X-Blockchain-Ids`) on OPTIONS/GET/POST; `actions.json` is a
+  static file, so the same headers for it live in the `_headers` file
+  at the site root.
 - Devnet, matching the hackathon deployment (program
   `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y`, mUSDC mint
   `3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ`).
