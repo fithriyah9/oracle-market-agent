@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T07:57:27.584Z",
+  "updatedAt": "2026-12-08T07:59:19.621Z",
   "markets": [
     {
       "marketPda": "CpeewG1zUTYcZ22yVGckCuvXac8RuJmD2ZTkFA4mDD1b",
@@ -7764,7 +7764,7 @@
       "initialPriceBps": 7395,
       "expiryTs": 1796716741,
       "liquidityUsdc": 25,
-      "status": "live",
+      "status": "resolved",
       "createSignature": "3MPsSFE6yNzNu9UkVju33hKXiXgMw1pQ2y1P16xUqX6BxdEijSH2y54f4EfsuQbkgo8Bgp6jQoyB5jgbXE1Xduuw",
       "createdAt": "2026-12-08T07:52:04.664Z",
       "seedUsdc": 25,
@@ -7774,6 +7774,16 @@
       "traderWallet": "DTr3yqD3eAbwbkPSVFuJPt88fXpmwTKDH8oisifiR9uS",
       "swapYesSignature": "NdS5M9gM6sWacGrPYC9QGpTV7QLN89PZdmdFiLkLVDfwZkhQFynkgLWgxLaRCBNLnb2dsEgL3ptxsqF4PG1xyPs",
       "swapNoSignature": "y4wAvjHrnQFEJ751MpNsSfJo3Z9ApKYoRpjCWfeGZxkKXGt7B9r47VcD6vXyotg376AzZcf1VLEE28ghpRQYTdv",
+      "outcome": "yes",
+      "resolvePrice": 47618.64936973,
+      "resolveConf": 14.45369425,
+      "confidenceMarginRatio": 8.209,
+      "lowConfidence": false,
+      "resolveSignature": "7XGjfp6j6SgvXFX4Hqfi6qjQ3ZLowoX2A75KV8YvdVmYbyohSwz57VfBTujhcBN2vcVFXoCeboWKZy3BZXVqtSx",
+      "resolvedAt": "2026-12-08T07:59:10.580Z",
+      "claimLpSignature": "37BqePupo6aPGycGY2ySz2ENVqsz7xzJBon5WSTRqw1rgKcHxh4FbQtXqUuYMEjMYZ9pcB96rQ1QUosHWGxLDxop",
+      "claimWinningsSignature": "4xSBjiLPx9cqVqvk5wLLEKxst2Fup5daQtFu3rqMc1naAteibzBUYUmoDFsX9e9v49bEWLTdSQqJNDoksq1jA1TM",
+      "agentClaimSignature": "4xmscS1xHAbqtV9aJiRX2mrTVVAF7d8bZjGcSjZFezLTABJ1LDUC1ZjY1xauwaqtovZsNEbAfRtutRxXKwHaJYLe",
       "proof": [
         {
           "label": "Create + seed 25 mUSDC",
@@ -7786,6 +7796,57 @@
         {
           "label": "Trader swap 3 mUSDC → NO",
           "signature": "y4wAvjHrnQFEJ751MpNsSfJo3Z9ApKYoRpjCWfeGZxkKXGt7B9r47VcD6vXyotg376AzZcf1VLEE28ghpRQYTdv"
+        },
+        {
+          "label": "Resolve → YES (Pyth $47,618.65)",
+          "signature": "7XGjfp6j6SgvXFX4Hqfi6qjQ3ZLowoX2A75KV8YvdVmYbyohSwz57VfBTujhcBN2vcVFXoCeboWKZy3BZXVqtSx"
+        },
+        {
+          "label": "Agent claims LP residuals",
+          "signature": "37BqePupo6aPGycGY2ySz2ENVqsz7xzJBon5WSTRqw1rgKcHxh4FbQtXqUuYMEjMYZ9pcB96rQ1QUosHWGxLDxop"
+        },
+        {
+          "label": "Winner claims payout",
+          "signature": "4xSBjiLPx9cqVqvk5wLLEKxst2Fup5daQtFu3rqMc1naAteibzBUYUmoDFsX9e9v49bEWLTdSQqJNDoksq1jA1TM"
+        },
+        {
+          "label": "Agent claims winnings",
+          "signature": "4xmscS1xHAbqtV9aJiRX2mrTVVAF7d8bZjGcSjZFezLTABJ1LDUC1ZjY1xauwaqtovZsNEbAfRtutRxXKwHaJYLe"
+        }
+      ]
+    },
+    {
+      "marketPda": "4juBwdAcuGGwnEsMVAbHcjfGZmZiBYXHJSJ7qyidS46V",
+      "marketId": "266189795486041",
+      "name": "BTC above $47500 in 7m?",
+      "symbol": "BTC/USD",
+      "strike": 47500,
+      "spotAtCreate": 47555.71087735,
+      "initialPriceBps": 7039,
+      "expiryTs": 1796717075,
+      "liquidityUsdc": 25,
+      "status": "live",
+      "createSignature": "3RHTuSooGEH1KpTJ8Gb7TiBQt5uYvod6uxK5WFm81fcWDHfnaGQBW1kBhsFq3sYNzmHrZRv6ASoWttCEX1bjobn4",
+      "createdAt": "2026-12-08T07:57:37.885Z",
+      "seedUsdc": 25,
+      "tradeUsdc": 3,
+      "tenorSecs": 420,
+      "strategy": "dual",
+      "traderWallet": "DTr3yqD3eAbwbkPSVFuJPt88fXpmwTKDH8oisifiR9uS",
+      "swapYesSignature": "3hwzxsc8bmXh1ktSGEjE76qVkaKWfKvGyb8oT6DwPFjsQYLRtHsroDXeBnNbsnnaZ5jcNjLnxvGrkDkAWTuvqryW",
+      "swapNoSignature": "V3B2G2p9T58pLNMQJzp5XVKmTkgNZ9g3VQEpUSMKBJdiWSCHBcFYRVM7218xhM31Xj4g598jyhXRiQ3DEqTMU6P",
+      "proof": [
+        {
+          "label": "Create + seed 25 mUSDC",
+          "signature": "3RHTuSooGEH1KpTJ8Gb7TiBQt5uYvod6uxK5WFm81fcWDHfnaGQBW1kBhsFq3sYNzmHrZRv6ASoWttCEX1bjobn4"
+        },
+        {
+          "label": "Trader swap 3 mUSDC → YES",
+          "signature": "3hwzxsc8bmXh1ktSGEjE76qVkaKWfKvGyb8oT6DwPFjsQYLRtHsroDXeBnNbsnnaZ5jcNjLnxvGrkDkAWTuvqryW"
+        },
+        {
+          "label": "Trader swap 3 mUSDC → NO",
+          "signature": "V3B2G2p9T58pLNMQJzp5XVKmTkgNZ9g3VQEpUSMKBJdiWSCHBcFYRVM7218xhM31Xj4g598jyhXRiQ3DEqTMU6P"
         }
       ]
     }
