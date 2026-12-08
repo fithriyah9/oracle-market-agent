@@ -210,10 +210,10 @@
     Buy YES / Buy NO buttons; <code>POST</code> with <code>{account}</code> returns an
     unsigned swap transaction built with the official <code>@pm-amm/sdk</code> instruction
     builder — verified locally by simulation against a live market (accepted, 609k CU).
-    Any Blink client (Phantom, Solflare, dial.to) can render it once the folder is
-    deployed to Netlify (2-minute step, guide in <code>blink-site/README-BLINK.md</code>).
+    Any Blink client (Phantom, Solflare, dial.to) can render it — the endpoint is
+    deployed and live on Netlify (deploy guide in <code>blink-site/README-BLINK.md</code>).
   </p>
-  <p id="blink-live" class="muted">Endpoint status: packaged in the repo, deployment pending.</p>
+  <p id="blink-live" class="muted">Endpoint status: LIVE — https://aesthetic-praline-f56bde.netlify.app (actions.json and /api/actions/trade verified live).</p>
 </section>
 
 <p class="muted">
@@ -353,6 +353,7 @@
     var step = document.getElementById("featured-stepper");
     var f = featuredMarket();
     FEATURED_PDA = f ? f.pda : null;
+    if (window.__updateBlink) window.__updateBlink();
     if (!f || !REG) {
       line.textContent = "No live market right now — the resolved proof chains below are the record.";
       fair.textContent = "";
@@ -683,13 +684,19 @@
   });
 
   // ---------- Judge Clearing Terminal ----------
-  var SPONSOR_URL = ""; // set to https://<blink-site>.netlify.app/api/sponsor after deploy
-  var BLINK_BASE = ""; // set to https://<blink-site>.netlify.app after deploy
-  if (BLINK_BASE) {
+  var SPONSOR_URL = "https://aesthetic-praline-f56bde.netlify.app/api/sponsor";
+  var BLINK_BASE = "https://aesthetic-praline-f56bde.netlify.app";
+  var BLINK_FALLBACK_PDA = "7nm4j8w67NoZG5s3FCKEATG9PSa2e4un5sdzKTTbiiDq"; // standing 240h market (ETH above $1450 in 240h?)
+  function renderBlink() {
+    var pda = FEATURED_PDA || BLINK_FALLBACK_PDA;
+    var tradeUrl = BLINK_BASE + "/api/actions/trade?market=" + pda;
     document.getElementById("blink-live").innerHTML =
       'Endpoint LIVE: <a href="' + BLINK_BASE + '/actions.json">actions.json</a> · ' +
-      '<a href="https://www.dial.to/?action=solana-action:' + encodeURIComponent(BLINK_BASE + "/api/actions/trade") + '">open in the Blink inspector</a>';
+      '<a href="' + tradeUrl + '">trade the featured market</a> · ' +
+      '<a href="https://www.dial.to/?action=solana-action:' + encodeURIComponent(tradeUrl) + '">open in the Blink inspector</a>';
   }
+  window.__updateBlink = renderBlink;
+  if (BLINK_BASE) renderBlink();
   document.getElementById("btn-terminal").addEventListener("click", async function () {
     var st = document.getElementById("terminal-status");
     var out = document.getElementById("terminal-result");
