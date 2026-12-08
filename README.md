@@ -7,6 +7,15 @@ An autonomous AI agent that **creates prediction markets** on PREDICT's
 Built for the Solana *Perps and Prediction Markets* hackathon
 (main track + the PREDICT Spark pm-AMM bounty).
 
+**▶ Live demo:** https://fithriyah9.github.io/oracle-market-agent/ — the
+page audits itself in your browser (live RPC proof re-verification,
+solvency auditor, Judge Clearing Terminal).
+
+![Demo preview](demo/hero.gif)
+
+*Full 90-second narrated demo video: linked from the live demo page and
+the hackathon submission.*
+
 ## Why
 
 pm-AMM is a strong pricing engine for binary outcome tokens (uniform
