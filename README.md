@@ -1,15 +1,37 @@
-# Pyth Market Agent
+## Pyth Market Agent — Autonomous Prediction Market Agent, Self-Hosted Blink Runner & Verified On-Chain Guarantees
 
-Prediction markets are powerful, but for ordinary people they are
-effectively closed: creating one takes a market maker, entering one
-takes yet another trading app, and trusting the outcome takes faith
-that whoever runs the market will resolve it honestly. On Solana that
-changes — micro-fees make a 3-mUSDC market economical and Blinks put
-one-click entry inside the social apps people already use — so this
-agent creates, seeds, and resolves pm-AMM markets from Pyth price
-feeds, with every step proven on-chain (full Solscan proof chains on
-every market) and the pool's solvency audited by an independent
-script in this repo.
+An autonomous agent that **creates prediction markets on PREDICT's pm-AMM, supplies liquidity, and resolves outcomes from Pyth price feeds**—delivering the missing oracle & lifecycle layer for permissionless prediction markets on Solana.
+
+### 30-Second Judge Quickstart
+1. **Watch 90s Technical Demo (v2):** https://www.youtube.com/watch?v=nZlAHAQnI3w
+2. **Execute a 1-Click Mobile/Desktop Trade (Self-Hosted Blink Runner):** https://aesthetic-praline-f56bde.netlify.app/ *(no third-party Blink host; works even when `dial.to` is down)*
+3. **Inspect Live Proof Chains, Mainnet Panel & Guarantees:** https://fithriyah9.github.io/oracle-market-agent/
+4. **Source Code & Audit Scripts:** https://github.com/fithriyah9/oracle-market-agent
+
+---
+
+### Why This Stands Out (Built for Production, Not Just Bot Loops)
+
+- **Zero-Dependency Self-Hosted Blink Runner:** When third-party Blink host `dial.to` went down (`503 DEPLOYMENT_PAUSED`), we shipped a same-origin Solana Actions client on Netlify (plus a GitHub Pages mirror) using native wallet `signAndSendTransaction` with a server-side relay fallback. Judges and users can trade the live market (`"SOL above $60 in 288h?"`, open until Dec 20, 2026) directly in Solflare/Phantom without hitting third-party outages.
+- **4 Independent Real-User Mobile Wallets Verified On-Chain:** Four separate human Solflare mobile wallets traded the live judge market through our Self-Hosted Blink Runner at **~0.00012–0.000125 SOL/tx**—demonstrating real micro-betting economics only viable on Solana and sequential AMM price movement (`+5.628643` -> `+5.436928` -> `+5.264247` -> `+5.10801 YES` for 3 mUSDC each):
+  1. Wallet `7F5bnR...AvLEXH` — `Eq1DPQm3yTcVmSz6Q7La2gJTbVrPuXiJzpLzG3LwgCRevG5LsjZEU1X3zyneiBxgLe846vq5KDy2ghmnuo663VM`
+  2. Wallet `79eYD3...EdUc` — `4Hf7BDQBwyo5JGQNJXwBHQggTqugNvfVRq7Wnfcpnb63iAmVSQVWzgjd9aGF5LUvsEhjeQHkbAC4rZ2m6upRNyeU`
+  3. Wallet `43YaUj...mxQXg` — `4iLMcYGRjCcbPwEr5Bt34NBZMP7s9TYjoohAZQcdDYghXV5ok6KA7DoLZwBM21qVV8HHx7Gmy1tskBeyZ5QmxfzG`
+  4. Wallet `C6nsXF...Dc6CS` — `3hECfsCNYq2VbkwZD4zWSGSneK9A57P6ymfbCcVDzU8jshCVMnNnDmUJagNcUerof5UTGBHUVEuK3fsLcczoiBBy`
+- **Production Guarantees Verified On-Chain:**
+  - **Solvency Auditor (10/10):** 10 of 10 sampled resolved markets reconciled on-chain with `delta = 0`.
+  - **Adversarial Security Probes (4/4):** 4 of 4 attack vectors rejected on-chain.
+  - **Unit Test Suite (6/6):** All core verification checks passing.
+  - **Full Autonomous Proof Record:** 160 total markets, 155 resolved end-to-end, and 1,082 clickable on-chain proof links (creation, trades, resolution).
+- **Resilient Mainnet Intelligence Panel (Never Blank, Never Fake):** Decodes live Solana Mainnet perpetual markets directly in the browser with automatic failover across 4 CORS-friendly public RPC endpoints, degrading gracefully to a clearly timestamped snapshot only if all live RPCs fail.
+
+---
+
+### Mainnet Readiness Path
+All current trading runs transparently on **Solana Devnet with mock USDC (mUSDC)** so judges can test risk-free with zero real funds. Moving to Mainnet requires only configuration swaps without rewriting the core architecture:
+1. Swap Devnet mUSDC mint (`3WQ8...MEWZ`) to native Solana Mainnet USDC and point the Actions endpoint to Mainnet RPCs.
+2. Bind market creation/resolution directly to Mainnet Pyth Hermes price feed IDs (already verified live in our Mainnet decoder panel).
+3. Transfer agent authority and fee parameters to a Squads multisig with bounded per-market liquidity caps.
 
 ## Judge 2-Minute Verification Path
 
@@ -71,22 +93,6 @@ script in this repo.
   [mainnet panel](https://fithriyah9.github.io/oracle-market-agent/#mainnet)
   renders a timestamp-labelled snapshot of the last verified decode —
   never a blank panel.
-
-An autonomous AI agent that **creates prediction markets** on PREDICT's
-[pm-AMM](https://predict-pm-amm.dev), **provides their liquidity**, and
-**resolves them from Pyth price feeds** — on Solana devnet.
-
-Built for the Solana *Perps and Prediction Markets* hackathon
-(main track + the PREDICT Spark pm-AMM bounty).
-
-**▶ Live demo:** https://fithriyah9.github.io/oracle-market-agent/ — the
-page audits itself in your browser (live RPC proof re-verification,
-solvency auditor, Judge Clearing Terminal).
-
-![Demo preview](demo/hero.gif)
-
-*Full 90-second narrated demo video: linked from the live demo page and
-the hackathon submission.*
 
 ## Why This Beats Toy Bots (Production Guarantees)
 
