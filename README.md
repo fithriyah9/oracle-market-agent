@@ -13,12 +13,14 @@ An autonomous agent that **creates prediction markets on PREDICT's pm-AMM, suppl
 ### Why This Stands Out (Built for Production, Not Just Bot Loops)
 
 - **Zero-Dependency Self-Hosted Blink Runner:** When third-party Blink host `dial.to` went down (`503 DEPLOYMENT_PAUSED`), we shipped a same-origin Solana Actions client on Netlify (plus a GitHub Pages mirror) using native wallet `signAndSendTransaction` with a server-side relay fallback. Judges and users can trade the live market (`"SOL above $60 in 288h?"`, open until Dec 20, 2026) directly in Solflare/Phantom without hitting third-party outages.
-- **5 Real-User Trades Across 4 Independent Mobile Wallets Verified On-Chain:** Four separate human Solflare mobile wallets traded the live judge market through our Self-Hosted Blink Runner at **~0.00012–0.000125 SOL/tx**—demonstrating real micro-betting economics only viable on Solana and sequential AMM price movement (`+5.628643` -> `+5.436928` -> `+5.264247` -> `+5.10801 YES` for 3 mUSDC each), plus a fifth trade through the Custom Buy path (1 mUSDC -> +1.67045 YES):
+- **7 Real-User Trades Across 4 Independent Mobile Wallets Verified On-Chain:** Four separate human Solflare mobile wallets traded the live judge market through our Self-Hosted Blink Runner at **~0.00012–0.000125 SOL/tx**—demonstrating real micro-betting economics only viable on Solana and sequential AMM price movement (`+5.628643` -> `+5.436928` -> `+5.264247` -> `+5.10801 YES` for 3 mUSDC each), plus three further trades through the Custom Buy path (1 mUSDC each -> +1.67045, +1.655116, and +1.640223 YES):
   1. Wallet `7F5bnR...AvLEXH` — `Eq1DPQm3yTcVmSz6Q7La2gJTbVrPuXiJzpLzG3LwgCRevG5LsjZEU1X3zyneiBxgLe846vq5KDy2ghmnuo663VM`
   2. Wallet `79eYD3...EdUc` — `4Hf7BDQBwyo5JGQNJXwBHQggTqugNvfVRq7Wnfcpnb63iAmVSQVWzgjd9aGF5LUvsEhjeQHkbAC4rZ2m6upRNyeU`
   3. Wallet `43YaUj...mxQXg` — `4iLMcYGRjCcbPwEr5Bt34NBZMP7s9TYjoohAZQcdDYghXV5ok6KA7DoLZwBM21qVV8HHx7Gmy1tskBeyZ5QmxfzG`
   4. Wallet `C6nsXF...Dc6CS` — `3hECfsCNYq2VbkwZD4zWSGSneK9A57P6ymfbCcVDzU8jshCVMnNnDmUJagNcUerof5UTGBHUVEuK3fsLcczoiBBy`
   5. Wallet `C6nsXF...Dc6CS` (second trade, via Custom Buy) — 1 mUSDC → +1.67045 YES — `2zqcx2C1WqvvtrMKgc8VpYSw5MkPbo5iD7GU7szz7hTGqKR5x3F5ChTPFiqjuYYS95kaNezfnayMYbq66RvJfqfD`
+  6. Wallet `43YaUj...mxQXg` (second trade, via Custom Buy) — 1 mUSDC → +1.655116 YES — `2PLPBTQkws3maHBJzDao6njTu1DZ9hfS8TqYZQF5f9JzPjgTKvwH3SsTCP5ezD1zGGeeguwn27xAvyuvciniZW3K`
+  7. Wallet `79eYD3...EdUc` (second trade, via Custom Buy) — 1 mUSDC → +1.640223 YES — `4JA1j4qzmHhrscpPfevL7aQpHiBkSi3LVkgu1BDTimKbRcUFU4DvZxvH5vLHNsTAGS4XK5BA3CLGE643A21RKaiH`
 - **Production Guarantees Verified On-Chain:**
   - **Solvency Auditor (10/10):** 10 of 10 sampled resolved markets reconciled on-chain with `delta = 0`.
   - **Adversarial Security Probes (4/4):** 4 of 4 attack vectors rejected on-chain.
@@ -58,10 +60,10 @@ All current trading runs transparently on **Solana Devnet with mock USDC (mUSDC)
    for market `7nm4j8w67NoZG5s3FCKEATG9PSa2e4un5sdzKTTbiiDq`
    ("ETH above $1450 in 240h?").
 
-   **External Real User Txs (8 Dec 2026):** 5 real-user trades
+   **External Real User Txs (8 Dec 2026):** 7 real-user trades
    across 4 independent mobile Blink wallets — four executed
-   **Buy YES · 3 mUSDC** each and a fifth went through
-   **Custom Buy** (1 mUSDC) — in the
+   **Buy YES · 3 mUSDC** each and three more went through
+   **Custom Buy** (1 mUSDC each) — in the
    judging-window market "SOL above $60 in 288h?"
    (`CLjZ8HGNccTBQgXZspSotUmf8nvitEUDof6tMHPtCKTP`) through the
    Self-Hosted Blink Runner above — network fee ~0.00012 SOL per
@@ -71,6 +73,8 @@ All current trading runs transparently on **Solana Devnet with mock USDC (mUSDC)
    - `43YaUj…NmxQXg` → +5.10801 YES — [Solscan tx](https://solscan.io/tx/4iLMcYGRjCcbPwEr5Bt34NBZMP7s9TYjoohAZQcdDYghXV5ok6KA7DoLZwBM21qVV8HHx7Gmy1tskBeyZ5QmxfzG?cluster=devnet)
    - `C6nsXF…LDc6CS` → +5.264247 YES — [Solscan tx](https://solscan.io/tx/3hECfsCNYq2VbkwZD4zWSGSneK9A57P6ymfbCcVDzU8jshCVMnNnDmUJagNcUerof5UTGBHUVEuK3fsLcczoiBBy?cluster=devnet)
    - `C6nsXF…LDc6CS` → +1.67045 YES (second trade, Custom Buy · 1 mUSDC) — [Solscan tx](https://solscan.io/tx/2zqcx2C1WqvvtrMKgc8VpYSw5MkPbo5iD7GU7szz7hTGqKR5x3F5ChTPFiqjuYYS95kaNezfnayMYbq66RvJfqfD?cluster=devnet)
+   - `43YaUj…NmxQXg` → +1.655116 YES (second trade, Custom Buy · 1 mUSDC) — [Solscan tx](https://solscan.io/tx/2PLPBTQkws3maHBJzDao6njTu1DZ9hfS8TqYZQF5f9JzPjgTKvwH3SsTCP5ezD1zGGeeguwn27xAvyuvciniZW3K?cluster=devnet)
+   - `79eYD3…FsEdUc` → +1.640223 YES (second trade, Custom Buy · 1 mUSDC) — [Solscan tx](https://solscan.io/tx/4JA1j4qzmHhrscpPfevL7aQpHiBkSi3LVkgu1BDTimKbRcUFU4DvZxvH5vLHNsTAGS4XK5BA3CLGE643A21RKaiH?cluster=devnet)
 3. **Verified On-Chain Explorer Proof** — every market's create /
    swap / resolve / claim chain is clickable in the
    [demo's markets table](https://fithriyah9.github.io/oracle-market-agent/),
