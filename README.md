@@ -16,8 +16,12 @@ script in this repo.
 1. **Live Demo** — https://fithriyah9.github.io/oracle-market-agent/
    (Mission Control: live markets, mainnet truth panel, solvency
    auditor, Judge Clearing Terminal — all in the browser.)
-2. **Live Blink** — trade the featured market in one click from any
-   Blink client:
+2. **Live Blink** — one stable URL that always trades the best OPEN
+   market (selected and verified on-chain at click time — currently
+   the judging-window market "SOL above $60 in 288h?", live until
+   2026-12-20), from any Blink client:
+   [Blink inspector (dial.to) — auto-active market](https://www.dial.to/?action=solana-action:https%3A%2F%2Faesthetic-praline-f56bde.netlify.app%2Fapi%2Factions%2Ftrade)
+   Featured market, direct:
    [Blink inspector (dial.to)](https://www.dial.to/?action=solana-action:https%3A%2F%2Faesthetic-praline-f56bde.netlify.app%2Fapi%2Factions%2Ftrade%3Fmarket%3D7nm4j8w67NoZG5s3FCKEATG9PSa2e4un5sdzKTTbiiDq)
    for market `7nm4j8w67NoZG5s3FCKEATG9PSa2e4un5sdzKTTbiiDq`
    ("ETH above $1450 in 240h?").
