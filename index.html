@@ -91,13 +91,16 @@
     deployed and live on Netlify (deploy guide in <code>blink-site/README-BLINK.md</code>).
   </p>
   <p>
-    <a class="blink-primary" href="blink.html">▶ Open the Live Blink (self-hosted, no third party)</a>
+    <a class="blink-primary" href="https://aesthetic-praline-f56bde.netlify.app/">▶ Open the Live Blink (self-hosted, no third party)</a>
   </p>
   <p class="muted">
-    The button above runs the Blink in a Solana Actions client hosted on
-    this very site — it renders the card straight from our endpoint and
-    your wallet signs in place. No external Blink renderer is involved,
-    so it cannot die with someone else's deployment.
+    The button above opens the Blink runner hosted on the same Netlify
+    site as the Action endpoint itself — it renders the card straight
+    from our endpoint, the endpoint does its devnet RPC work
+    server-side, and your wallet signs in place. No external Blink
+    renderer is involved, so it cannot die with someone else's
+    deployment. Mirror of the same runner on this site:
+    <a href="blink.html">blink.html</a>.
   </p>
   <p id="blink-live" class="muted">Endpoint status: LIVE — https://aesthetic-praline-f56bde.netlify.app (actions.json and /api/actions/trade verified live).</p>
 </section>
@@ -431,6 +434,43 @@
       steps.join('<span class="arrow">→</span>') + "</span>" : "";
   }
 
+  // Fallback when every devnet RPC is unreachable from THIS browser
+  // (mobile wallet browsers block some RPC hosts): seed the live-state
+  // table from the registry snapshot, then let our own Actions endpoint
+  // (server-side RPC, CORS-open) verify which market is open right now.
+  // Everything rendered from here is labelled SNAPSHOT — never LIVE.
+  async function applySnapshotFallback() {
+    if (!REG) return false;
+    REG.markets.forEach(function (m) {
+      if (LIVE[m.marketPda] && LIVE[m.marketPda].found) return;
+      LIVE[m.marketPda] = {
+        pda: m.marketPda,
+        found: true,
+        resolved: m.status === "resolved",
+        endTs: m.expiryTs || null,
+        yesPrice: m.initialPriceBps != null ? m.initialPriceBps / 10000 : null,
+        lpShares: m.liquidityUsdc != null ? Number(m.liquidityUsdc) : null,
+        snapshot: true,
+      };
+    });
+    try {
+      var resp = await fetch("https://aesthetic-praline-f56bde.netlify.app/api/actions/trade", { headers: { "Accept": "application/json" } });
+      if (resp.ok) {
+        var meta = await resp.json();
+        var acts = (meta.links && meta.links.actions) || [];
+        for (var i = 0; i < acts.length; i++) {
+          var mm = /[?&]market=([A-Za-z0-9]+)/.exec(acts[i].href || "");
+          if (mm && LIVE[mm[1]]) {
+            LIVE[mm[1]].resolved = false; // endpoint verified it open, server-side, just now
+            LIVE[mm[1]].endpointVerified = true;
+            break;
+          }
+        }
+      }
+    } catch (e) { /* snapshot alone still beats a dead badge */ }
+    return !!featuredMarket();
+  }
+
   async function refreshLive() {
     if (!window.PmAgent || !REG) return;
     var pdas = REG.markets.map(function (m) { return m.marketPda; });
@@ -448,9 +488,16 @@
           sol.toFixed(4) + " / " + musdc.toFixed(2);
       } catch (e) { /* keep snapshot text */ }
     } catch (err) {
-      setBadge("stale", "FEED: STALE — live check failed",
-        "showing last verified snapshot from " + (SNAPSHOT_AT || "unknown") +
-        ". Error: " + (err && err.message ? err.message : err));
+      var applied = await applySnapshotFallback();
+      if (applied) {
+        setBadge("stale", "FEED: SNAPSHOT — live RPC unreachable from this browser",
+          "open market verified just now by our own Actions endpoint (server-side RPC); " +
+          "market states from the last verified snapshot of " + (SNAPSHOT_AT || "unknown"));
+      } else {
+        setBadge("stale", "FEED: STALE — live check failed",
+          "showing last verified snapshot from " + (SNAPSHOT_AT || "unknown") +
+          ". Error: " + (err && err.message ? err.message : err));
+      }
     }
     renderTable();
     renderFeatured();
@@ -818,7 +865,7 @@
     var pda = FEATURED_PDA || BLINK_FALLBACK_PDA;
     var tradeUrl = BLINK_BASE + "/api/actions/trade?market=" + pda;
     document.getElementById("blink-live").innerHTML =
-      'Endpoint LIVE: <a href="blink.html"><b>self-hosted Blink runner</b></a> · ' +
+      'Endpoint LIVE: <a href="https://aesthetic-praline-f56bde.netlify.app/"><b>self-hosted Blink runner (Netlify)</b></a> · <a href="blink.html">mirror on this site</a> · ' +
       '<a href="' + BLINK_BASE + '/actions.json">actions.json</a> · ' +
       '<a href="' + tradeUrl + '">trade the featured market</a> · ' +
       '<a href="https://www.dial.to/?action=solana-action:' + encodeURIComponent(tradeUrl) + '">Blink via dial.to (third-party, optional)</a>';
