@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-08T09:37:04.411Z",
+  "source": "Fresh runs of the repo's own checks by scripts/gen-guarantees-status.cjs. ok:true is recorded only when the underlying run itself passed; timestamps are the run time. The demo renders these two rows as 'last verified' — the mainnet failover row is live in the browser instead.",
+  "solvency": {
+    "ok": true,
+    "script": "scripts/audit-solvency.cjs",
+    "exitCode": 0,
+    "reconciled": 10,
+    "audited": 10,
+    "rpcErrors": 0,
+    "detail": "10/10 most recent resolved markets reconcile exactly (accounting delta 0)"
+  },
+  "security": {
+    "ok": true,
+    "script": "scripts/verify-security.cjs",
+    "exitCode": 0,
+    "passed": 4,
+    "total": 4,
+    "probes": [
+      "premature resolution by authority",
+      "resolution by non-authority signer",
+      "double trader claim",
+      "double LP-residual claim"
+    ],
+    "detail": "4/4 adversarial probes rejected on-chain (premature resolution, non-authority resolution, double claims)"
+  }
+}

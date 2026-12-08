@@ -45274,13 +45274,16 @@ Message: ${transactionMessage}.
     });
     return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
   }
+  var lastMainnetRpcUrl = null;
   async function fetchMainnetPerps(rpcUrl = MAINNET.rpcUrl, urlsOverride = null) {
     const base = urlsOverride && urlsOverride.length ? urlsOverride : MAINNET.rpcUrls;
     const urls = [rpcUrl, ...base.filter((u) => u !== rpcUrl)];
     let lastErr;
     for (const url of urls) {
       try {
-        return await fetchMainnetPerpsOnce(url);
+        const out = await fetchMainnetPerpsOnce(url);
+        lastMainnetRpcUrl = url;
+        return out;
       } catch (err2) {
         lastErr = err2;
       }
@@ -45347,7 +45350,13 @@ Message: ${transactionMessage}.
       if (!perps || !perps.length || perps.every((p) => p.error)) {
         throw new Error("no decodable mainnet markets from any RPC endpoint");
       }
-      return { source: "live", perps, jupiter };
+      return {
+        source: "live",
+        perps,
+        jupiter,
+        rpcUrls: MAINNET.rpcUrls,
+        servedByRpc: lastMainnetRpcUrl
+      };
     } catch (liveErr) {
       const snap = await loadSnap();
       return {
@@ -45355,6 +45364,8 @@ Message: ${transactionMessage}.
         perps: snap.perps,
         jupiter: snap.jupiter || {},
         snapshotAt: snap.snapshotAt,
+        rpcUrls: MAINNET.rpcUrls,
+        servedByRpc: null,
         liveError: liveErr && liveErr.message ? liveErr.message : String(liveErr)
       };
     }
