@@ -27122,14 +27122,26 @@ Message: ${transactionMessage}.
   var trade_exports = {};
   __export(trade_exports, {
     CONFIG: () => CONFIG,
+    MAINNET: () => MAINNET,
     PublicKey: () => import_web315.PublicKey,
     Transaction: () => import_web315.Transaction,
     claimFaucet: () => claimFaucet,
+    claimLpWithSigner: () => claimLpWithSigner,
+    claimWinningsWithSigner: () => claimWinningsWithSigner,
     connection: () => connection,
+    createMarketWithSigner: () => createMarketWithSigner,
+    decodeVelocityPerp: () => decodeVelocityPerp,
+    discoverAgentMarkets: () => discoverAgentMarkets,
+    fairYesPct: () => fairYesPct,
+    fetchJupiterPrices: () => fetchJupiterPrices,
     fetchLiveMarkets: () => fetchLiveMarkets,
+    fetchMainnetPerps: () => fetchMainnetPerps,
     generateEphemeralWallet: () => generateEphemeralWallet,
     keypairSigner: () => keypairSigner,
     musdcBalance: () => musdcBalance,
+    normalCdf: () => normalCdf,
+    requestGasSponsorship: () => requestGasSponsorship,
+    resolveMarketWithSigner: () => resolveMarketWithSigner,
     solBalance: () => solBalance,
     swapWithSigner: () => swapWithSigner,
     walletAdapterFromSigner: () => walletAdapterFromSigner,
@@ -44934,6 +44946,11 @@ Message: ${transactionMessage}.
   // demo-src/trade.js
   var CONFIG = {
     rpcUrl: "https://api.devnet.solana.com",
+    // Devnet RPC failover set (public endpoints, tried in order).
+    rpcUrls: [
+      "https://api.devnet.solana.com",
+      "https://solana-devnet-rpc.publicnode.com"
+    ],
     programId: "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
     usdcMint: "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ",
     faucetUrl: "https://pm-amm-devnet.vercel.app/api/faucet",
@@ -44964,6 +44981,18 @@ Message: ${transactionMessage}.
   }
   var bnToNum = (x) => x == null ? null : Number(x.toString());
   async function fetchLiveMarkets(pdas, rpcUrl = CONFIG.rpcUrl) {
+    const urls = [rpcUrl, ...CONFIG.rpcUrls.filter((u) => u !== rpcUrl)];
+    let lastErr;
+    for (const url of urls) {
+      try {
+        return await fetchLiveMarketsOnce(pdas, url);
+      } catch (err2) {
+        lastErr = err2;
+      }
+    }
+    throw lastErr;
+  }
+  async function fetchLiveMarketsOnce(pdas, rpcUrl) {
     const client = readOnly(rpcUrl);
     const out = [];
     for (const pda of pdas) {
@@ -44996,6 +45025,39 @@ Message: ${transactionMessage}.
       });
     }
     return out;
+  }
+  async function discoverAgentMarkets(agentWallet, rpcUrl = CONFIG.rpcUrl) {
+    const urls = [rpcUrl, ...CONFIG.rpcUrls.filter((u) => u !== rpcUrl)];
+    let lastErr;
+    for (const url of urls) {
+      try {
+        const conn = connection(url);
+        const accts = await withRetry(
+          () => conn.getProgramAccounts(new import_web315.PublicKey(CONFIG.programId), {
+            filters: [
+              { dataSize: 443 },
+              { memcmp: { offset: 8, bytes: agentWallet } }
+            ]
+          })
+        );
+        return accts.map(({ pubkey, account }) => {
+          const data = new Uint8Array(account.data);
+          let name = null;
+          try {
+            const raw = data.subarray(315, 347);
+            const end = raw.indexOf(0);
+            const bytes = end === -1 ? raw : raw.subarray(0, end);
+            const decoded = new TextDecoder().decode(bytes).trim();
+            if (decoded) name = decoded;
+          } catch {
+          }
+          return { pda: pubkey.toString(), name };
+        });
+      } catch (err2) {
+        lastErr = err2;
+      }
+    }
+    throw lastErr;
   }
   async function musdcBalance(owner, rpcUrl = CONFIG.rpcUrl) {
     const conn = connection(rpcUrl);
@@ -45081,6 +45143,160 @@ Message: ${transactionMessage}.
       0
       // minOutputMicro — demo trade, no slippage floor
     );
+  }
+  function clientFor(signer, rpcUrl = CONFIG.rpcUrl) {
+    const conn = connection(rpcUrl);
+    const provider = new AnchorProvider(conn, walletAdapterFromSigner(signer), {
+      commitment: "confirmed"
+    });
+    return PmAmmClient.fromProvider(
+      provider,
+      new import_web315.PublicKey(CONFIG.programId),
+      new import_web315.PublicKey(CONFIG.usdcMint)
+    );
+  }
+  async function createMarketWithSigner({ signer, name, durationSecs, initialPriceBps, depositUsdc, rpcUrl = CONFIG.rpcUrl }) {
+    const client = clientFor(signer, rpcUrl);
+    const res = await client.send.createMarket({ name, durationSecs, initialPriceBps, depositUsdc });
+    return { marketPda: res.marketPda.toString(), signature: String(res.signature ?? res) };
+  }
+  async function resolveMarketWithSigner({ signer, marketPda, outcome, rpcUrl = CONFIG.rpcUrl }) {
+    const client = clientFor(signer, rpcUrl);
+    const res = await client.send.resolveMarket(new import_web315.PublicKey(marketPda), outcome);
+    return String(res?.signature ?? res);
+  }
+  async function claimWinningsWithSigner({ signer, marketPda, rpcUrl = CONFIG.rpcUrl }) {
+    const client = clientFor(signer, rpcUrl);
+    const res = await client.send.claimWinnings(new import_web315.PublicKey(marketPda));
+    return String(res?.signature ?? res);
+  }
+  async function claimLpWithSigner({ signer, marketPda, rpcUrl = CONFIG.rpcUrl }) {
+    const client = clientFor(signer, rpcUrl);
+    const res = await client.send.claimLpResiduals(new import_web315.PublicKey(marketPda));
+    return String(res?.signature ?? res);
+  }
+  async function requestGasSponsorship(sponsorUrl, pubkey) {
+    const res = await fetch(sponsorUrl, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ account: pubkey })
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(`sponsor refused (HTTP ${res.status})${body.message ? ": " + body.message : ""}`);
+    return body;
+  }
+  function normalCdf(x) {
+    const t = 1 / (1 + 0.2316419 * Math.abs(x));
+    const poly = t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+    const tail = Math.exp(-(x * x) / 2) / Math.sqrt(2 * Math.PI) * poly;
+    return x >= 0 ? 1 - tail : tail;
+  }
+  function fairYesPct({ spot, strike, horizonSecs, volAnnual = 0.6 }) {
+    const years = Math.max(horizonSecs, 1) / (365.25 * 24 * 3600);
+    const sigma = Math.max(volAnnual * Math.sqrt(years), 1e-6);
+    return normalCdf(Math.log(spot / strike) / sigma) * 100;
+  }
+  var MAINNET = {
+    rpcUrl: "https://api.mainnet-beta.solana.com",
+    rpcUrls: [
+      "https://api.mainnet-beta.solana.com",
+      "https://solana-rpc.publicnode.com"
+    ],
+    velocityProgram: "vELoC1audYbSYVRXn1vPaV8Axoa9oU6BYmNGZZBDZ1P",
+    markets: [
+      { symbol: "SOL", name: "SOL-PERP", index: 0, mint: "So11111111111111111111111111111111111111112" },
+      { symbol: "BTC", name: "BTC-PERP", index: 1, mint: "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh" },
+      { symbol: "ETH", name: "ETH-PERP", index: 2, mint: "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs" }
+    ]
+  };
+  function perpMarketPda(programId, index) {
+    const seed2 = new TextEncoder().encode("perp_market");
+    const idx = new Uint8Array([index & 255, index >> 8 & 255]);
+    return import_web315.PublicKey.findProgramAddressSync([seed2, idx], new import_web315.PublicKey(programId))[0];
+  }
+  function dvOf(data) {
+    return new DataView(data.buffer, data.byteOffset, data.byteLength);
+  }
+  var dvI64 = (dv, o) => Number(dv.getBigInt64(o, true));
+  var dvU64 = (dv, o) => Number(dv.getBigUint64(o, true));
+  var dvI128 = (dv, o) => Number(dv.getBigInt64(o + 8, true) * (1n << 64n) + dv.getBigUint64(o, true));
+  function decodeVelocityPerp(data, slot) {
+    if (data.byteLength !== 1560) {
+      throw new Error(`unexpected PerpMarket size ${data.byteLength}`);
+    }
+    const dv = dvOf(data);
+    let name = "";
+    for (let i2 = 424; i2 < 456; i2++) {
+      const c = data[i2];
+      if (c === 0) break;
+      name += String.fromCharCode(c);
+    }
+    name = name.replace(/ +$/g, "");
+    const oraclePrice = dvI64(dv, 848) / 1e6;
+    const oracleTwap = dvI64(dv, 872) / 1e6;
+    const markTwap = dvI64(dv, 680) / 1e6;
+    const oiLong = Math.abs(dvI128(dv, 40)) / 1e9;
+    const oiShort = Math.abs(dvI128(dv, 56)) / 1e9;
+    const lastUpdateSlot = dvU64(dv, 1208);
+    return {
+      name,
+      marketIndex: dv.getUint16(640, true),
+      status: data[642] === 1 ? "Active" : `code ${data[642]}`,
+      oraclePrice,
+      oracleConf: dvI64(dv, 856) / 1e6,
+      markTwap,
+      bidTwap: dvI64(dv, 704) / 1e6,
+      askTwap: dvI64(dv, 712) / 1e6,
+      fundingPremiumPct: oracleTwap > 0 ? (markTwap - oracleTwap) / oracleTwap * 100 : null,
+      oiLongBase: oiLong,
+      oiShortBase: oiShort,
+      oiTotalUsd: (oiLong + oiShort) * oraclePrice,
+      users: dv.getUint32(636, true),
+      ageSlots: slot - lastUpdateSlot
+    };
+  }
+  async function fetchMainnetPerps(rpcUrl = MAINNET.rpcUrl) {
+    const urls = [rpcUrl, ...MAINNET.rpcUrls.filter((u) => u !== rpcUrl)];
+    let lastErr;
+    for (const url of urls) {
+      try {
+        return await fetchMainnetPerpsOnce(url);
+      } catch (err2) {
+        lastErr = err2;
+      }
+    }
+    throw lastErr;
+  }
+  async function fetchMainnetPerpsOnce(rpcUrl) {
+    const conn = new import_web315.Connection(rpcUrl, "confirmed");
+    const slot = await withRetry(() => conn.getSlot("confirmed"));
+    const addrs = MAINNET.markets.map((m) => perpMarketPda(MAINNET.velocityProgram, m.index));
+    const infos = await withRetry(() => conn.getMultipleAccountsInfo(addrs, "confirmed"));
+    return MAINNET.markets.map((m, i2) => {
+      const info = infos[i2];
+      if (!info) return { symbol: m.symbol, address: addrs[i2].toString(), error: "account not found" };
+      try {
+        const decoded = decodeVelocityPerp(new Uint8Array(info.data), slot);
+        if (decoded.name !== m.name || decoded.marketIndex !== m.index) {
+          return { symbol: m.symbol, address: addrs[i2].toString(), error: `sanity check failed (name "${decoded.name}")` };
+        }
+        return { symbol: m.symbol, address: addrs[i2].toString(), slot, ...decoded };
+      } catch (err2) {
+        return { symbol: m.symbol, address: addrs[i2].toString(), error: err2.message };
+      }
+    });
+  }
+  async function fetchJupiterPrices() {
+    const ids = MAINNET.markets.map((m) => m.mint).join(",");
+    const res = await fetch(`https://lite-api.jup.ag/price/v3?ids=${ids}`);
+    if (!res.ok) throw new Error(`Jupiter HTTP ${res.status}`);
+    const body = await res.json();
+    const out = {};
+    for (const m of MAINNET.markets) {
+      const e = body[m.mint];
+      if (e && e.usdPrice) out[m.symbol] = e.usdPrice;
+    }
+    return out;
   }
   return __toCommonJS(trade_exports);
 })();
